@@ -1,0 +1,38 @@
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const template = readFileSync(join(root, 'dist/index.html'), 'utf8');
+const { render, routePaths, siteUrl } = await import(join(root, 'dist-server/entry-server.js'));
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+function writePage(path, outFile) {
+  const { html, title, description, canonical, jsonLd } = render(path);
+  const page = template
+    .replaceAll('<!--TITLE-->', esc(title))
+    .replaceAll('<!--DESCRIPTION-->', esc(description))
+    .replaceAll('<!--CANONICAL-->', canonical)
+    .replace('<!--JSONLD-->', `<script type="application/ld+json">${jsonLd}</script>`)
+    .replace('<!--APP-->', html);
+  mkdirSync(dirname(outFile), { recursive: true });
+  writeFileSync(outFile, page);
+  console.log('prerendered', path);
+}
+
+for (const path of routePaths) {
+  const out =
+    path === '/' ? join(root, 'dist/index.html') : join(root, 'dist', path.slice(1), 'index.html');
+  writePage(path, out);
+}
+writePage('/404', join(root, 'dist/404.html'));
+
+const urls = routePaths
+  .map((p) => `  <url><loc>${p === '/' ? siteUrl + '/' : siteUrl + p}</loc></url>`)
+  .join('\n');
+writeFileSync(
+  join(root, 'dist/sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+);
+console.log('sitemap.xml written with', routePaths.length, 'urls');
