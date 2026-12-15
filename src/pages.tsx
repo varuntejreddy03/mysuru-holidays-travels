@@ -38,7 +38,34 @@ const AIRPORT_MESSAGE = `Hello ${BUSINESS}, I would like to enquire about a Bang
 
 /* ---------------- Shared pieces ---------------- */
 
-// A remote photo may have failed before React hydrated the static markup.
+/**
+ * Local premium photos carry responsive fields (srcSet/sizes/height) in
+ * data.ts; remote entries may not. Every usage below picks them up when
+ * present and still renders when absent.
+ */
+type PhotoExt = Photo & { objectPosition?: string };
+
+const CARD_SIZES =
+  '(min-width: 1024px) 360px, (min-width: 640px) calc(50vw - 2rem), calc(100vw - 2rem)';
+const FIGURE_HALF_SIZES = '(min-width: 1024px) 544px, calc(100vw - 2rem)';
+const FIGURE_FULL_SIZES = '(min-width: 1208px) 1112px, calc(100vw - 2rem)';
+const DESTINATION_SIZES =
+  '(min-width: 1024px) 268px, (min-width: 640px) calc(50vw - 2rem), calc(100vw - 2rem)';
+const REEL_SIZES = '(min-width: 768px) 268px, calc(50vw - 2rem)';
+
+function photoImgProps(photo: Photo, sizes?: string) {
+  const ext = photo as PhotoExt;
+  return {
+    src: ext.src,
+    srcSet: ext.srcSet,
+    sizes: sizes ?? ext.sizes,
+    width: ext.width,
+    height: ext.height,
+    style: ext.objectPosition ? { objectPosition: ext.objectPosition } : undefined,
+  };
+}
+
+// A photo may have failed before React hydrated the static markup.
 function TravelImage(props: ComponentProps<'img'>) {
   const image = useRef<HTMLImageElement>(null);
   const [failed, setFailed] = useState(false);
@@ -46,7 +73,10 @@ function TravelImage(props: ComponentProps<'img'>) {
     const el = image.current;
     if (el?.complete && !el.naturalWidth) setFailed(true);
   }, []);
-  if (!failed) return <img {...props} ref={image} onError={() => setFailed(true)} />;
+  if (!failed)
+    return (
+      <img decoding="async" {...props} ref={image} onError={() => setFailed(true)} />
+    );
 
   return (
     <svg className={`mh-landscape ${props.className ?? ''}`} aria-hidden="true"
@@ -72,6 +102,7 @@ function PhotoFigure({
   width = 1280,
   height = 720,
   eager = false,
+  sizes = FIGURE_HALF_SIZES,
 }: {
   photo: Photo;
   className?: string;
@@ -79,21 +110,25 @@ function PhotoFigure({
   width?: number;
   height?: number;
   eager?: boolean;
+  sizes?: string;
 }) {
+  const img = photoImgProps(photo, sizes);
   return (
     <figure className={className}>
-      <div className="mh-hero-media">
+      <div className="mh-hero-media rounded-[20px]">
         <TravelImage
-          src={photo.src}
+          {...img}
           alt={photo.alt}
-          width={width}
-          height={height}
-          className={`${aspect} w-full`}
+          width={img.width ?? width}
+          height={img.height ?? height}
+          className={`${aspect} h-auto w-full object-cover object-center`}
           loading={eager ? 'eager' : 'lazy'}
           fetchPriority={eager ? 'high' : undefined}
         />
       </div>
-      <figcaption className="mt-2 text-[13px] leading-5 text-body">{photo.caption}.</figcaption>
+      <figcaption className="mt-2 text-[13px] leading-5 text-body">
+        {photo.caption.endsWith('.') ? photo.caption : `${photo.caption}.`}
+      </figcaption>
     </figure>
   );
 }
@@ -145,13 +180,15 @@ function ArrowLink({
   href,
   children,
   ariaLabel,
+  className = '',
 }: {
   href: string;
   children: ReactNode;
   ariaLabel?: string;
+  className?: string;
 }) {
   return (
-    <a href={href} aria-label={ariaLabel} className="mh-arrow-link px-1">
+    <a href={href} aria-label={ariaLabel} className={`mh-arrow-link ${className}`}>
       {children}
       <ArrowIcon />
     </a>
@@ -322,12 +359,23 @@ function LocalSlabComparison() {
 }
 
 function PackageCard({ pkg }: { pkg: PackageInfo }) {
+  const img = photoImgProps(pkg.photo, CARD_SIZES);
   return (
     <article className="mh-package-card">
       <div className="mh-package-card__media">
-        <TravelImage src={pkg.photo.src} alt="" width={960} height={540} loading="lazy" />
+        <TravelImage
+          {...img}
+          alt=""
+          width={img.width ?? 960}
+          height={img.height ?? 540}
+          className="aspect-[16/9] h-auto w-full object-cover object-center"
+          loading="lazy"
+        />
       </div>
-      <p className="mh-package-card__body-pad mh-route-detail pt-4">{pkg.duration}</p>
+      <div className="mh-package-card__body-pad pt-4">
+        <p className="mh-route-detail font-semibold text-brand-dark">{pkg.duration}</p>
+        <p className="mh-support mt-0.5">Starts: {pkg.start}</p>
+      </div>
       <div className="mh-package-card__body-pad pt-1.5">
         <h3 className="mh-card-title">
           <a href={`/packages/${pkg.slug}`}>{pkg.heading}</a>
@@ -336,16 +384,22 @@ function PackageCard({ pkg }: { pkg: PackageInfo }) {
       </div>
       <div className="mh-package-card__body-pad pt-3">
         {pkg.fromPrice ? (
-          <FareBaseline amount={pkg.fromPrice} unit="per vehicle" small />
+          <FareBaseline
+            amount={pkg.fromPrice}
+            unit="per vehicle"
+            small
+            className="[&_.mh-fare-amount]:text-[1.75rem] [&_.mh-fare-amount]:leading-8"
+          />
         ) : (
           <p className="text-lg font-[650] leading-7 text-brand-dark">Price on enquiry</p>
         )}
       </div>
       <p className="mh-package-card__body-pad mh-support pt-1.5">{pkg.charges}</p>
-      <div className="mh-package-card__body-pad flex flex-col items-stretch gap-2 pb-6 pt-4">
+      <div className="mh-package-card__body-pad mt-auto flex flex-col items-stretch gap-2 self-end pb-6 pt-4">
         <ArrowLink
           href={`/packages/${pkg.slug}`}
           ariaLabel={`View itinerary and fares for ${pkg.heading}`}
+          className="w-full justify-center px-4"
         >
           View itinerary and fares
         </ArrowLink>
@@ -368,23 +422,61 @@ const fareIcons = {
   trip: 'M5 18h11a4 4 0 1 0 0-8H8a3 3 0 1 1 0-6h8M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM20 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
 };
 
-function AirportScene() {
-  const [paused, setPaused] = useState(false);
+function AirportScene({ className = '' }: { className?: string }) {
+  const [userPaused, setUserPaused] = useState(false);
+  const [inView, setInView] = useState(true);
+  const scene = useRef<HTMLDivElement>(null);
+
+  // Pause the airliner/terminal animation while the hero is offscreen;
+  // the user's own pause choice is kept separately for the toggle state.
+  useEffect(() => {
+    const el = scene.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => setInView(entries[0]?.isIntersecting ?? true),
+      { threshold: 0.05 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const paused = userPaused || !inView;
   return (
-    <div className="mh-airport-art" data-paused={paused}>
+    <div
+      ref={scene}
+      className={`mh-airport-art rounded-[24px] ${className}`}
+      data-paused={paused}
+    >
       <img
-        className="mh-terminal"
-        src="/airport.webp"
-        srcSet="/airport-small.webp 768w, /airport.webp 1536w"
+        className="mh-terminal aspect-[3/2] w-full object-cover object-center"
+        src="/images/airport.webp"
+        srcSet="/images/airport-small.webp 768w, /images/airport.webp 1536w"
         sizes="(min-width: 1208px) 572px, (min-width: 1024px) 49vw, (min-width: 768px) calc(100vw - 3rem), calc(100vw - 2rem)"
-        alt="AI-generated scene of a taxi approaching Bangalore airport at sunrise"
-        width={1536} height={1024} fetchPriority="high"
+        alt="Illustrative scene of a cab approaching an airport terminal at sunrise"
+        width={1536}
+        height={1024}
+        fetchPriority="high"
+        decoding="async"
       />
-      <img className="mh-airliner" src="/airliner.webp" alt="" width={400} height={133} />
-      <button type="button" className="mh-motion-toggle" onClick={() => setPaused(!paused)}
-        aria-label={paused ? 'Play airport animation' : 'Pause airport animation'}>
+      <img
+        className="mh-airliner w-[16%]"
+        src="/airliner.webp"
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        decoding="async"
+        width={400}
+        height={133}
+      />
+      <button
+        type="button"
+        className="mh-motion-toggle min-h-11 min-w-11"
+        onClick={() => setUserPaused(!userPaused)}
+        aria-pressed={userPaused}
+        aria-label={userPaused ? 'Play airport animation' : 'Pause airport animation'}
+      >
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
-          <path d={paused ? 'M5 3L17 10L5 17Z' : 'M5 3h3v14H5zM12 3h3v14h-3z'} />
+          <path d={userPaused ? 'M5 3L17 10L5 17Z' : 'M5 3h3v14H5zM12 3h3v14h-3z'} />
         </svg>
       </button>
     </div>
@@ -410,32 +502,48 @@ export function HomePage() {
     <>
       <section className="mh-welcome border-b border-line">
         <div className="mh-container">
-          <div className="mh-intro">
-            <div>
-              <p className="mh-kicker mh-hero-in" style={{ animationDelay: '40ms' }}>Bangalore &amp; Mysore cab services</p>
-              <h1 className="mh-h1">
+          <div className="mh-intro gap-4">
+            {/* contents on mobile so the image can sit between the
+                description and the actions; a normal column on desktop. */}
+            <div className="contents lg:block">
+              <p className="mh-kicker mh-hero-in order-1" style={{ animationDelay: '40ms' }}>
+                BANGALORE &amp; MYSORE CAB SERVICES
+              </p>
+              <h1 className="mh-h1 order-2 my-0 lg:mb-4 lg:mt-3.5">
                 <span>Bangalore airport</span>{' '}
-                <span>cabs from <strong>{inr(airportFrom)}</strong></span>
+                <span>
+                  cabs from <strong className="text-[#A5410A]">{inr(airportFrom)}</strong>
+                </span>
               </h1>
-              <p className="mh-lead mh-hero-in" style={{ animationDelay: '260ms' }}>
+              <p className="mh-lead mh-hero-in order-3" style={{ animationDelay: '260ms' }}>
                 Airport pickups and drops in Bangalore. Local cabs and outstation trips from Bangalore and Mysore.
               </p>
-              <ul className="mh-hero-chips mh-hero-in" style={{ animationDelay: '340ms' }} aria-label="Services">
+              <ul
+                className="mh-hero-chips mh-hero-in order-5 mt-0 hidden sm:flex lg:mt-[1.125rem]"
+                style={{ animationDelay: '340ms' }}
+                aria-label="Services"
+              >
                 <li>Airport pickup &amp; drop</li>
                 <li>Bangalore &amp; Mysore</li>
                 <li>Per-vehicle fares</li>
               </ul>
-              <div className="mh-hero-ctas mh-hero-in mt-6 flex flex-wrap gap-3" style={{ animationDelay: '430ms' }}>
+              <div
+                className="mh-hero-ctas mh-hero-in order-6 mt-1 flex flex-wrap gap-3 lg:mt-6"
+                style={{ animationDelay: '430ms' }}
+              >
                 <WaButton message={AIRPORT_MESSAGE} label="Enquire on WhatsApp" />
                 <CallButton />
               </div>
             </div>
-            <AirportScene />
+            <AirportScene className="order-4 lg:order-none" />
           </div>
-          <ul className="mh-quick-fares" aria-label="Starting fares">
+          <ul className="mh-quick-fares mt-5 gap-2 lg:mt-9 lg:gap-3" aria-label="Starting fares">
             {fareSummary.map((fare, i) => (
               <li key={fare.href} className="mh-hero-in" style={{ animationDelay: `${520 + i * 110}ms` }}>
-                <a href={fare.href} className="mh-home-fare-link">
+                <a
+                  href={fare.href}
+                  className="mh-home-fare-link min-h-14 py-2.5 lg:min-h-[4.25rem] lg:py-3.5"
+                >
                   <span className="mh-home-fare-label">
                     <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
                       stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" strokeLinecap="round">
@@ -606,6 +714,7 @@ export function HomePage() {
 
 function ReelCard({ reel }: { reel: Reel }) {
   const photo = reel.photo ? photos[reel.photo] : undefined;
+  const img = photo ? photoImgProps(photo, REEL_SIZES) : undefined;
   return (
     <a
       className="mh-reel-card"
@@ -615,8 +724,15 @@ function ReelCard({ reel }: { reel: Reel }) {
       aria-label={`Watch ${reel.label} on Instagram (opens in a new tab)`}
     >
       <span className="mh-reel-media">
-        {photo ? (
-          <TravelImage src={photo.src} alt="" loading="lazy" />
+        {photo && img ? (
+          <TravelImage
+            {...img}
+            alt=""
+            width={img.width ?? 768}
+            height={img.height ?? 512}
+            className="h-full w-full object-cover object-center"
+            loading="lazy"
+          />
         ) : (
           <span className="mh-reel-gradient" aria-hidden="true" />
         )}
@@ -632,11 +748,13 @@ function ReelCard({ reel }: { reel: Reel }) {
 
 export function ReelsPage() {
   return (
-    <Section
-      kicker="Instagram"
-      title="Trip reels"
-      intro="Short videos from the trips we run — Bangalore, Mysore, Coorg, Goa and more. Tap a card to watch on Instagram, then message us on WhatsApp for the fare for your date."
-    >
+    <>
+      {/* QA fix: page had no h1 (Section renders h2) */}
+      <PageIntro
+        title="Trip reels"
+        intro="Short videos from the trips we run — Bangalore, Mysore, Coorg, Goa and more. Tap a card to watch on Instagram, then message us on WhatsApp for the fare for your date."
+      />
+      <section className="mh-container pb-14">
       <div className="mh-reel-grid">
         {reels.map((reel) => (
           <ReelCard key={reel.url} reel={reel} />
@@ -645,7 +763,8 @@ export function ReelsPage() {
       <div className="mt-8">
         <WaRow message={enquire('a trip like the ones in your reels')} />
       </div>
-    </Section>
+      </section>
+    </>
   );
 }
 
@@ -672,12 +791,12 @@ const airportFaqs = [
 
 function FaqList({ items }: { items: { q: string; a: string }[] }) {
   return (
-    <div className="divide-y divide-line border-y border-line">
+    <div className="mh-faq divide-y divide-line border-y border-line">
       {items.map((f) => (
-        <div key={f.q} className="py-5">
-          <h3 className="mh-card-title">{f.q}</h3>
-          <p className="mt-2 max-w-[62ch]">{f.a}</p>
-        </div>
+        <details key={f.q} className="mh-faq-item py-2">
+          <summary className="mh-faq-q mh-card-title cursor-pointer py-3">{f.q}</summary>
+          <p className="mh-faq-a mt-1 max-w-[62ch] pb-4">{f.a}</p>
+        </details>
       ))}
     </div>
   );
@@ -728,7 +847,14 @@ export function AirportPage() {
             </p>
           </div>
         </div>
-        <PhotoFigure photo={photos.airport} className="mt-10" aspect="aspect-[16/9]" width={1280} height={720} />
+        <PhotoFigure
+          photo={photos.airport}
+          className="mt-10"
+          aspect="aspect-[16/9]"
+          width={1536}
+          height={1024}
+          sizes={FIGURE_FULL_SIZES}
+        />
       </section>
       <div className="border-t border-line bg-white">
         <Section title="Airport cab questions">
@@ -764,11 +890,12 @@ export function LocalPage() {
           message={`Hello ${BUSINESS}, I would like to enquire about a local cab package in Bangalore or Mysore. My city, package duration and pickup location are:`}
         />
         <PhotoFigure
-          photo={photos.vidhanaSoudha}
+          photo={photos.bangaloreLocal}
           className="mt-10"
           aspect="aspect-[16/9]"
-          width={960}
-          height={540}
+          width={1536}
+          height={1024}
+          sizes={FIGURE_FULL_SIZES}
         />
       </section>
       <div className="border-t border-line bg-white">
@@ -1003,9 +1130,10 @@ export function PackagePage({ pkg }: { pkg: PackageInfo }) {
                 />
               </span>
               {pkg.priceRows && <ArrowLink href="#vehicle-fares">Compare vehicle fares</ArrowLink>}
+              <ArrowLink href="/payment">Payment</ArrowLink>
             </div>
           </div>
-          <PhotoFigure photo={pkg.photo} aspect="aspect-[16/10]" width={1280} height={800} eager />
+          <PhotoFigure photo={pkg.photo} aspect="aspect-[16/9]" width={1536} height={1024} eager />
         </div>
       </section>
 
@@ -1097,6 +1225,8 @@ export function PackagePage({ pkg }: { pkg: PackageInfo }) {
 /* ---------------- Destinations ---------------- */
 
 export function DestinationsPage() {
+  const mysore = packages.find((pkg) => pkg.slug === 'one-day-mysore') ?? packages[0];
+  const mysoreImg = photoImgProps(photos.mysorePalace, DESTINATION_SIZES);
   return (
     <>
       <Breadcrumbs trail={[{ href: '/destinations', label: 'Destinations' }]} />
@@ -1106,11 +1236,57 @@ export function DestinationsPage() {
         detail="Fares for these destinations depend on your dates, number of days and vehicle, so they are quoted on enquiry."
       />
       <section className="mh-container pb-12 lg:pb-16">
-        <h2 className="sr-only">Destinations priced on enquiry</h2>
+        <h2 className="sr-only">Mysore day trip and destinations priced on enquiry</h2>
         <div className="mh-package-grid mh-destination-grid">
+          <article className="mh-destination-card">
+            <TravelImage
+              {...mysoreImg}
+              alt={photos.mysorePalace.alt}
+              width={mysoreImg.width ?? 1536}
+              height={mysoreImg.height ?? 1024}
+              className="aspect-[16/9] h-auto w-full object-cover object-center"
+              loading="lazy"
+            />
+            <div className="flex flex-1 flex-col p-5">
+              <h3 className="mh-card-title">Mysore</h3>
+              <p className="mh-support mt-1.5">
+                Mysore Palace, Chamundi Hills, the zoo and KRS Dam on a one-day trip from
+                Bangalore.
+              </p>
+              <FareBaseline
+                className="mt-3"
+                amount={mysore.fromPrice ?? 6000}
+                unit="per vehicle"
+                small
+              />
+              <p className="mh-support mt-1.5">{mysore.charges}</p>
+              <div className="mt-auto flex flex-col gap-2 pt-4">
+                <ArrowLink
+                  href="/packages/one-day-mysore"
+                  ariaLabel="View itinerary and fares for the one-day Mysore trip"
+                  className="w-full justify-center px-4"
+                >
+                  View itinerary and fares
+                </ArrowLink>
+                <WaButton
+                  message={enquire('the one-day Mysore trip from Bangalore')}
+                  label="WhatsApp"
+                  ariaLabel="Enquire about the one-day Mysore trip on WhatsApp"
+                  className="w-full"
+                />
+              </div>
+            </div>
+          </article>
           {destinations.map((d) => (
             <article key={d.name} className="mh-destination-card">
-              <TravelImage src={d.photo.src} alt={d.photo.alt} width={960} height={540} loading="lazy" />
+              <TravelImage
+                {...photoImgProps(d.photo, DESTINATION_SIZES)}
+                alt={d.photo.alt}
+                width={d.photo.width}
+                height={d.photo.height ?? 540}
+                className="aspect-[16/9] h-auto w-full object-cover object-center"
+                loading="lazy"
+              />
               <div className="flex flex-1 flex-col p-5">
                 <h3 className="mh-card-title">{d.name}</h3>
                 <p className="mh-support mt-1.5">{d.line}</p>
@@ -1142,7 +1318,7 @@ export function DestinationsPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Get fare for ${name} on WhatsApp`}
-                    className="mh-arrow-link px-1"
+                    className="mh-arrow-link"
                   >
                     Get fare on WhatsApp
                     <ArrowIcon />
@@ -1303,7 +1479,7 @@ export function AboutPage() {
               </span>
             </div>
           </div>
-          <PhotoFigure photo={photos.mysorePalace} />
+          <PhotoFigure photo={photos.airportPoster} />
         </div>
       </section>
     </>
@@ -1754,6 +1930,7 @@ export function ContactPage() {
                 message={`Hello ${BUSINESS}, I would like to enquire about a cab.`}
                 label="Enquire on WhatsApp"
               />
+              <ArrowLink href="/payment">Payment</ArrowLink>
             </div>
           </div>
           <Note className="lg:mt-6">
@@ -1762,6 +1939,126 @@ export function ContactPage() {
             WhatsApp conversation before the trip.
           </Note>
         </div>
+      </section>
+    </>
+  );
+}
+
+/* ---------------- Payment (UPI QR + UTR on WhatsApp) ---------------- */
+
+export function PaymentPage() {
+  const [amount, setAmount] = useState('');
+  const [name, setName] = useState('');
+  const [trip, setTrip] = useState('');
+  const [utr, setUtr] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const labelCls = 'mh-label mb-1.5 block text-[15px] font-semibold leading-5 text-ink';
+  const errorText = (field: string) =>
+    errors[field] ? (
+      <p id={`pay-${field}-error`} role="alert" className="mt-1.5 text-[14px] font-semibold text-[#b3261e]">
+        {errors[field]}
+      </p>
+    ) : null;
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const next: Record<string, string> = {};
+    const amt = Number(amount);
+    if (!amount || !Number.isFinite(amt) || amt <= 0) next.amount = 'Enter the amount you paid, in rupees.';
+    if (!name.trim()) next.name = 'Enter your name.';
+    if (!trip.trim()) next.trip = 'Enter the trip or package this payment is for.';
+    if (!/^[A-Za-z0-9]{12}$/.test(utr.trim()))
+      next.utr = 'Enter the 12-character UTR / reference number from your payment app.';
+    setErrors(next);
+    if (Object.keys(next).length) return;
+    const message = [
+      `Hello ${BUSINESS}, I have made a payment.`,
+      `Amount: ₹${amt.toLocaleString('en-IN')}`,
+      `Name: ${name.trim()}`,
+      `Trip: ${trip.trim()}`,
+      `UTR: ${utr.trim().toUpperCase()}`,
+    ].join('\n');
+    window.open(wa(message), '_blank', 'noopener,noreferrer');
+  };
+
+  return (
+    <>
+      <PageIntro
+        title="Pay by UPI QR"
+        intro="Scan the QR code with PhonePe or any UPI app, pay the amount agreed on WhatsApp, then send us the payment details below."
+      />
+      <section className="mh-container grid gap-10 pb-14 lg:grid-cols-2 lg:gap-14">
+        <div>
+          <ol className="list-decimal space-y-2 pl-5">
+            <li>Scan the QR code and check the payee name shows <strong>SUNIL M K</strong>.</li>
+            <li>Pay the amount agreed for your trip.</li>
+            <li>Note the 12-character UTR / reference number from your payment app.</li>
+            <li>Fill the form and send the details to us on WhatsApp.</li>
+          </ol>
+          <figure className="mt-6 max-w-[360px] rounded-[20px] border border-line bg-white p-4 shadow-[0_10px_30px_rgb(32_27_23/0.10)]">
+            <img
+              src="/images/upi-qr.png"
+              alt="PhonePe UPI QR code to pay SUNIL M K"
+              width={648}
+              height={1026}
+              className="h-auto w-full"
+            />
+            <figcaption className="mt-3 text-center text-[15px] font-semibold">
+              Scan &amp; pay — SUNIL M K
+            </figcaption>
+          </figure>
+          <p className="mt-4">
+            <a href="/images/upi-qr.png" download="mysuru-holidays-upi-qr.png" className="mh-arrow-link">
+              Download / save QR code
+            </a>
+          </p>
+        </div>
+        <form onSubmit={submit} noValidate aria-label="Send payment details">
+          <h2 className="mh-h2">Send payment details</h2>
+          <div className="mt-6 grid gap-5">
+            <div>
+              <label htmlFor="pay-amount" className={labelCls}>Amount paid (₹)</label>
+              <input id="pay-amount" type="number" min="1" step="1" inputMode="numeric"
+                placeholder="e.g. 1500" value={amount} onChange={(e) => setAmount(e.target.value)}
+                aria-invalid={Boolean(errors.amount)} aria-describedby={errors.amount ? 'pay-amount-error' : undefined}
+                className="mh-input" />
+              {errorText('amount')}
+            </div>
+            <div>
+              <label htmlFor="pay-name" className={labelCls}>Your name</label>
+              <input id="pay-name" type="text" autoComplete="name" placeholder="Your full name"
+                value={name} onChange={(e) => setName(e.target.value)}
+                aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'pay-name-error' : undefined}
+                className="mh-input" />
+              {errorText('name')}
+            </div>
+            <div>
+              <label htmlFor="pay-trip" className={labelCls}>Trip / package</label>
+              <input id="pay-trip" type="text" placeholder="e.g. Bangalore airport cab, 20 Dec"
+                value={trip} onChange={(e) => setTrip(e.target.value)}
+                aria-invalid={Boolean(errors.trip)} aria-describedby={errors.trip ? 'pay-trip-error' : undefined}
+                className="mh-input" />
+              {errorText('trip')}
+            </div>
+            <div>
+              <label htmlFor="pay-utr" className={labelCls}>UTR / reference number</label>
+              <input id="pay-utr" type="text" autoComplete="off" maxLength={12}
+                placeholder="12-character UTR from your payment app"
+                value={utr} onChange={(e) => setUtr(e.target.value.replace(/[^A-Za-z0-9]/g, ''))}
+                aria-invalid={Boolean(errors.utr)} aria-describedby={errors.utr ? 'pay-utr-error' : undefined}
+                className="mh-input" />
+              {errorText('utr')}
+            </div>
+          </div>
+          <button type="submit" className="mh-btn mh-btn-wa mt-6 w-full">
+            Send payment details on WhatsApp
+          </button>
+          <p className="mh-support mt-3">
+            This opens WhatsApp to {PHONE_DISPLAY} with your payment details filled in. Nothing is
+            sent until you press send in WhatsApp.
+          </p>
+        </form>
       </section>
     </>
   );

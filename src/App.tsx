@@ -13,6 +13,7 @@ import {
   NotFoundPage,
   PackagePage,
   PackagesPage,
+  PaymentPage,
   ReelsPage,
 } from './pages';
 
@@ -101,6 +102,13 @@ export const routes: RouteMeta[] = [
     breadcrumb: [{ href: '/contact', label: 'Contact' }],
   },
   {
+    path: '/payment',
+    title: base('Payment: Scan UPI QR and Send UTR on WhatsApp'),
+    description:
+      'Pay Mysuru Holidays Travels by scanning the PhonePe UPI QR code, then send your amount, name, trip and 12-character UTR number on WhatsApp.',
+    breadcrumb: [{ href: '/payment', label: 'Payment' }],
+  },
+  {
     path: '/faq',
     title: base('FAQ: Toll, Parking, Driver Bata, Booking'),
     description:
@@ -133,6 +141,8 @@ function pageFor(path: string): ReactNode {
       return <AboutPage />;
     case '/contact':
       return <ContactPage />;
+    case '/payment':
+      return <PaymentPage />;
     case '/faq':
       return <FaqPage />;
     default: {

@@ -22,10 +22,10 @@ export function Container({
   return <div className={`mh-container ${className}`}>{children}</div>;
 }
 
-export function ArrowIcon() {
+export function ArrowIcon({ className = '' }: { className?: string } = {}) {
   return (
     <svg
-      className="mh-arrow"
+      className={`mh-arrow ${className}`}
       width="16"
       height="16"
       viewBox="0 0 24 24"
@@ -41,17 +41,17 @@ export function ArrowIcon() {
   );
 }
 
-export function PhoneIcon() {
+export function PhoneIcon({ className = '' }: { className?: string } = {}) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`shrink-0 ${className}`}>
       <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
     </svg>
   );
 }
 
-export function WaIcon() {
+export function WaIcon({ className = '' }: { className?: string } = {}) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="shrink-0">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={`shrink-0 ${className}`}>
       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413" />
     </svg>
   );
@@ -65,8 +65,12 @@ export function CallButton({
   label?: string;
 }) {
   return (
-    <a href={PHONE_TEL} className={`mh-btn mh-btn-call ${className}`}>
-      <PhoneIcon />
+    <a
+      href={PHONE_TEL}
+      aria-label={`Call ${PHONE_DISPLAY}`}
+      className={`mh-btn mh-btn-call group min-h-12 rounded-[13px] focus-visible:outline-offset-2 ${className}`}
+    >
+      <PhoneIcon className="transition-transform duration-200 ease-out motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110" />
       {label ?? `Call ${PHONE_DISPLAY}`}
     </a>
   );
@@ -88,10 +92,10 @@ export function WaButton({
       href={wa(message)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={ariaLabel}
-      className={`mh-btn mh-btn-wa ${className}`}
+      aria-label={ariaLabel ?? `${label} on WhatsApp to ${PHONE_DISPLAY}`}
+      className={`mh-btn mh-btn-wa group min-h-12 rounded-[13px] focus-visible:outline-offset-2 ${className}`}
     >
-      <WaIcon />
+      <WaIcon className="transition-transform duration-200 ease-out motion-safe:group-hover:-translate-y-px motion-safe:group-hover:scale-110" />
       {label}
     </a>
   );
@@ -123,7 +127,7 @@ export function FareBaseline({
   className?: string;
 }) {
   return (
-    <p className={`mh-fare-baseline ${className}`}>
+    <p className={`mh-fare-baseline tabular-nums ${className}`}>
       {from && <span className="mh-fare-from">From</span>}
       <span className={`mh-fare-amount ${small ? 'mh-fare-amount-sm' : ''}`}>{inr(amount)}</span>
       {unit && <span className="mh-fare-unit">{unit}</span>}
@@ -254,12 +258,12 @@ export function Header({ path }: { path: string }) {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white">
+    <header className="sticky top-0 z-40 border-b border-line bg-white/95 shadow-[0_1px_12px_rgb(32_27_23/0.04)] backdrop-blur-sm">
       <div className="mh-container flex min-h-16 items-center justify-between gap-3 py-1.5">
         <a
           ref={logoRef}
           href="/"
-          className="flex min-h-12 shrink-0 items-center rounded-md"
+          className="flex min-h-12 shrink-0 items-center rounded-[13px] px-1 focus-visible:outline-offset-2"
           aria-label={`${BUSINESS} home`}
           aria-current={path === '/' ? 'page' : undefined}
         >
@@ -273,16 +277,18 @@ export function Header({ path }: { path: string }) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={`inline-flex min-h-12 items-center whitespace-nowrap border-b-2 px-0.5 text-[15px] font-semibold leading-5 transition-colors hover:text-brand-darker ${
-                  active ? 'border-brand text-brand-dark' : 'border-transparent text-ink'
+                className={`group relative inline-flex min-h-12 items-center whitespace-nowrap rounded-md px-1 text-[15px] font-semibold leading-5 transition-colors duration-200 after:absolute after:inset-x-1 after:bottom-1.5 after:h-[2.5px] after:origin-left after:rounded-full after:transition-transform after:duration-300 after:ease-out hover:text-brand-darker focus-visible:outline-offset-1 focus-visible:after:scale-x-100 motion-reduce:after:transition-none ${
+                  active
+                    ? 'text-brand-dark after:scale-x-100 after:bg-brand'
+                    : 'text-ink after:scale-x-0 after:bg-brand-dark hover:after:scale-x-100'
                 }`}
               >
                 {item.label}
               </a>
             );
           })}
-          <a href={PHONE_TEL} className="mh-btn mh-btn-call shrink-0 whitespace-nowrap px-3.5 tabular-nums">
-            <PhoneIcon />
+          <a href={PHONE_TEL} aria-label={`Call ${PHONE_DISPLAY}`} className="mh-btn mh-btn-call group min-h-12 shrink-0 whitespace-nowrap rounded-[13px] px-3.5 tabular-nums focus-visible:outline-offset-2">
+            <PhoneIcon className="transition-transform duration-200 ease-out motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110" />
             {PHONE_DISPLAY}
           </a>
         </nav>
@@ -294,9 +300,9 @@ export function Header({ path }: { path: string }) {
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
-          className="mh-icon-link border border-line-strong bg-white lg:hidden"
+          className="mh-icon-link min-h-12 min-w-12 rounded-[13px] border border-line-strong bg-white focus-visible:outline-offset-2 lg:hidden"
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className={`transition-transform duration-200 ease-out motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}>
             {open ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
           </svg>
         </button>
@@ -306,7 +312,7 @@ export function Header({ path }: { path: string }) {
           ref={navRef}
           id="mobile-nav"
           data-state={open ? 'open' : 'closing'}
-          className="mh-mobile-nav border-t border-line bg-white lg:hidden"
+          className="mh-mobile-nav max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line bg-white shadow-[0_18px_32px_rgb(32_27_23/0.10)] lg:hidden"
           aria-label="Mobile"
         >
           <div className="mh-container pb-5 pt-1">
@@ -317,16 +323,20 @@ export function Header({ path }: { path: string }) {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-12 items-center justify-between border-b border-line text-base font-semibold leading-6 last:border-0 ${
+                  className={`group flex min-h-[52px] items-center justify-between gap-3 rounded-lg border-b border-line px-2 text-base font-semibold leading-6 transition-colors duration-150 last:border-0 hover:bg-paper focus-visible:outline-offset-[-3px] active:bg-paper-deep ${
                     active ? 'text-brand-dark' : 'text-ink'
                   }`}
                 >
-                  {item.label}
-                  {active && <span aria-hidden="true" className="h-2 w-2 rounded-full bg-brand" />}
+                  <span>{item.label}</span>
+                  {active ? (
+                    <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-brand" />
+                  ) : (
+                    <ArrowIcon className="shrink-0 text-brand-dark opacity-0 transition duration-200 ease-out motion-safe:group-hover:translate-x-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none" />
+                  )}
                 </a>
               );
             })}
-            <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="mt-4 grid grid-cols-2 gap-3 pb-1 [&>a]:w-full">
               <CallButton label="Call now" />
               <WaButton message={`Hello ${BUSINESS}, I want to enquire about a cab.`} label="WhatsApp" />
             </div>
@@ -349,6 +359,7 @@ const FOOTER_TRIPS = [
 ];
 
 const FOOTER_LINKS = [
+  { href: '/payment', label: 'Payment' },
   { href: '/reels', label: 'Trip reels' },
   { href: '/faq', label: 'Questions and answers' },
   { href: '/about', label: 'About us' },
@@ -360,7 +371,7 @@ export function Footer() {
     <footer className="mh-footer bg-ink text-white">
       <div className="mh-container grid gap-10 py-12 md:grid-cols-3 md:gap-8 lg:py-14">
         <div>
-          <div className="inline-block rounded-lg bg-white p-2.5">
+          <div className="inline-block rounded-[14px] bg-white p-2.5 shadow-[0_2px_10px_rgb(0_0_0/0.18)]">
             <img src="/logo.svg" alt="Mysuru Holidays logo" className="h-11 w-auto sm:h-12" width={992} height={431} loading="lazy" />
           </div>
           <p className="mt-4 max-w-xs text-[15px] leading-6 text-[#d8cfc2]">
@@ -373,7 +384,7 @@ export function Footer() {
           <ul className="mt-2 text-[15px] leading-6 text-[#e6ded2]">
             {FOOTER_TRIPS.map((item) => (
               <li key={item.href}>
-                <a className="inline-flex min-h-11 items-center py-1 hover:text-brand" href={item.href}>
+                <a className="inline-flex min-h-11 items-center rounded-md py-1 underline-offset-4 transition-colors duration-150 hover:text-brand hover:underline focus-visible:outline-offset-2" href={item.href}>
                   {item.label}
                 </a>
               </li>
@@ -385,7 +396,8 @@ export function Footer() {
           <p className="mt-3">
             <a
               href={PHONE_TEL}
-              className="inline-flex min-h-11 items-center text-[22px] font-[650] leading-7 tabular-nums text-white hover:text-brand"
+              aria-label={`Call ${PHONE_DISPLAY}`}
+              className="inline-flex min-h-12 items-center rounded-md text-[22px] font-[650] leading-7 tabular-nums text-white underline-offset-4 transition-colors duration-150 hover:text-brand hover:underline focus-visible:outline-offset-2"
             >
               {PHONE_DISPLAY}
             </a>
@@ -396,7 +408,7 @@ export function Footer() {
           <ul className="mt-5 text-[15px] leading-6 text-[#e6ded2]">
             {FOOTER_LINKS.map((item) => (
               <li key={item.href}>
-                <a className="inline-flex min-h-11 items-center py-1 hover:text-brand" href={item.href}>
+                <a className="inline-flex min-h-11 items-center rounded-md py-1 underline-offset-4 transition-colors duration-150 hover:text-brand hover:underline focus-visible:outline-offset-2" href={item.href}>
                   {item.label}
                 </a>
               </li>
@@ -450,7 +462,7 @@ export function MobileBar({ path = '/' }: { path?: string }) {
   }, [isContact]);
 
   const waClass =
-    'flex min-h-14 items-center justify-center gap-2 bg-wa px-3 text-[15px] font-semibold leading-5 text-white transition-colors hover:bg-wa-dark active:bg-wa-active';
+    'group flex min-h-14 items-center justify-center gap-2 bg-wa px-3 text-[15px] font-semibold leading-5 text-white transition-colors duration-150 hover:bg-wa-dark focus-visible:outline-offset-[-3px] active:bg-wa-active';
 
   return (
     <nav
@@ -460,9 +472,9 @@ export function MobileBar({ path = '/' }: { path?: string }) {
       <a
         href={PHONE_TEL}
         aria-label={`Call ${PHONE_DISPLAY}`}
-        className="flex min-h-14 items-center justify-center gap-2 border-r border-line px-3 text-[15px] font-semibold leading-5 text-ink transition-colors hover:bg-paper active:bg-paper-deep"
+        className="group flex min-h-14 items-center justify-center gap-2 border-r border-line px-3 text-[15px] font-semibold leading-5 text-ink transition-colors duration-150 hover:bg-paper focus-visible:outline-offset-[-3px] active:bg-paper-deep"
       >
-        <PhoneIcon /> Call now
+        <PhoneIcon className="transition-transform duration-200 ease-out motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110" /> Call now
       </a>
       {isContact && formHasEntries ? (
         <button
@@ -471,16 +483,17 @@ export function MobileBar({ path = '/' }: { path?: string }) {
           aria-label="Continue to WhatsApp with your form details"
           onClick={() => window.dispatchEvent(new CustomEvent('mh-contact-submit'))}
         >
-          <WaIcon /> WhatsApp
+          <WaIcon className="transition-transform duration-200 ease-out motion-safe:group-hover:-translate-y-px motion-safe:group-hover:scale-110" /> WhatsApp
         </button>
       ) : (
         <a
           href={wa(mobileBarMessage(path))}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={`WhatsApp enquiry to ${PHONE_DISPLAY}`}
           className={waClass}
         >
-          <WaIcon /> WhatsApp
+          <WaIcon className="transition-transform duration-200 ease-out motion-safe:group-hover:-translate-y-px motion-safe:group-hover:scale-110" /> WhatsApp
         </a>
       )}
     </nav>
@@ -497,22 +510,22 @@ export function Breadcrumbs({ trail }: { trail: { href: string; label: string }[
         <li>
           <a
             href="/"
-            className="-ml-1 inline-flex min-h-11 items-center px-1 font-semibold text-brand-dark hover:underline hover:underline-offset-4"
+            className="-ml-1 inline-flex min-h-11 items-center rounded-md px-1 font-semibold text-brand-dark underline-offset-4 transition-colors duration-150 hover:text-brand-darker hover:underline focus-visible:outline-offset-1"
           >
             Home
           </a>
         </li>
         {trail.map((t, i) => (
           <li key={t.href} className={`flex min-w-0 items-center gap-x-1.5 ${i === trail.length - 1 ? 'max-sm:hidden' : ''}`}>
-            <span aria-hidden="true">/</span>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-line-strong"><path d="m9 6 6 6-6 6" /></svg>
             {i === trail.length - 1 ? (
-              <span aria-current="page" className="inline-flex min-h-11 items-center text-ink">
+              <span aria-current="page" className="inline-flex min-h-11 min-w-0 items-center truncate text-ink">
                 {t.label}
               </span>
             ) : (
               <a
                 href={t.href}
-                className="inline-flex min-h-11 items-center px-1 font-semibold text-brand-dark hover:underline hover:underline-offset-4"
+                className="inline-flex min-h-11 items-center rounded-md px-1 font-semibold text-brand-dark underline-offset-4 transition-colors duration-150 hover:text-brand-darker hover:underline focus-visible:outline-offset-1"
               >
                 {t.label}
               </a>
@@ -524,18 +537,30 @@ export function Breadcrumbs({ trail }: { trail: { href: string; label: string }[
   );
 }
 
+/** Photo as remapped to local files may also carry responsive variants. */
+type HeroPhoto = Photo & {
+  srcSet?: string;
+  sizes?: string;
+  height?: number;
+  position?: string;
+  objectPosition?: string;
+};
+
 export function PageHero({
   kicker,
   title,
   intro,
   photo,
+  priority = true,
   children,
   className = '',
 }: {
   kicker: string;
   title: string;
   intro: string;
-  photo?: Photo;
+  photo?: HeroPhoto;
+  /** Hero photos load eagerly; pass false only for below-fold reuse. */
+  priority?: boolean;
   children?: ReactNode;
   className?: string;
 }) {
@@ -547,10 +572,26 @@ export function PageHero({
       {children}
       {photo && (
         <figure className="mt-8">
-          <div className="mh-hero-media">
-            <img src={photo.src} alt={photo.alt} className="aspect-[16/9] w-full" loading="eager" />
+          <div className="mh-hero-media rounded-[24px] shadow-[0_10px_32px_rgb(32_27_23/0.12)] ring-1 ring-line sm:rounded-[28px]">
+            <img
+              src={photo.src}
+              srcSet={photo.srcSet}
+              sizes="(min-width: 1160px) 1112px, (min-width: 768px) calc(100vw - 48px), calc(100vw - 32px)"
+              width={photo.width}
+              height={photo.height}
+              alt={photo.alt}
+              className="aspect-[4/3] w-full object-cover object-center sm:aspect-[16/9] lg:aspect-[21/10]"
+              style={
+                photo.objectPosition ?? photo.position
+                  ? { objectPosition: photo.objectPosition ?? photo.position }
+                  : undefined
+              }
+              loading={priority ? 'eager' : 'lazy'}
+              fetchPriority={priority ? 'high' : 'auto'}
+              decoding="async"
+            />
           </div>
-          <figcaption className="mt-2 text-[13px] leading-5 text-body">
+          <figcaption className="mt-2.5 text-[13px] leading-5 text-body">
             {photo.caption}.
           </figcaption>
         </figure>
@@ -595,7 +636,7 @@ export function Section({
     return () => { io.disconnect(); window.clearTimeout(fallback); };
   }, []);
   return (
-    <section ref={ref} id={id} data-reveal={reveal === 'static' ? undefined : reveal} className={`mh-container mh-section ${className}`}>
+    <section ref={ref} id={id} data-reveal={reveal === 'static' ? undefined : reveal} className={`mh-container mh-section scroll-mt-20 ${className}`}>
       {kicker && <p className="mh-kicker">{kicker}</p>}
       <h2 className={`mh-h2 max-w-3xl ${kicker ? 'mt-2.5' : ''}`}>{title}</h2>
       {intro && <p className="mh-lead mt-3">{intro}</p>}
@@ -621,8 +662,8 @@ export function PriceTable({
   const numericCol = head.map((_, j) => rows.some((row) => typeof row[j] === 'number'));
   const wide = head.length >= 4;
   return (
-    <div className={`mh-fare-surface ${className}`}>
-      <table className={`mh-fare-table ${wide ? 'table-fixed' : ''}`}>
+    <div className={`mh-fare-surface overflow-x-clip rounded-[20px] shadow-[0_2px_14px_rgb(32_27_23/0.05)] ${className}`}>
+      <table className={`mh-fare-table tabular-nums ${wide ? 'table-fixed' : ''}`}>
         <caption className="sr-only">{caption ?? `Prices by ${head.join(', ')}`}</caption>
         <thead>
           <tr>
@@ -630,7 +671,7 @@ export function PriceTable({
               <th
                 key={h}
                 scope="col"
-                className={`${wide && j === 0 ? 'w-[27%]' : ''} ${numericCol[j] ? 'mh-num' : ''} max-sm:px-3`}
+                className={`${wide && j === 0 ? 'w-[27%]' : ''} ${numericCol[j] ? 'mh-num' : ''} break-words max-sm:px-3 max-sm:py-2.5 max-sm:text-[13px] max-sm:leading-4`}
               >
                 {h}
               </th>
@@ -639,9 +680,9 @@ export function PriceTable({
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i}>
+            <tr key={i} className="transition-colors duration-150 hover:bg-paper/70">
               {row.map((cell, j) => {
-                const cls = `${numericCol[j] ? 'mh-num' : ''} max-sm:px-3`;
+                const cls = `${numericCol[j] ? 'mh-num' : ''} break-words max-sm:px-3 max-sm:py-3 max-sm:text-sm max-sm:leading-5`;
                 if (j === 0 && highlightFirstCol) {
                   return (
                     <th key={j} scope="row" className={cls}>
@@ -670,7 +711,7 @@ export function Note({
   children: ReactNode;
   className?: string;
 }) {
-  return <p className={`mh-note mt-4 ${className}`}>{children}</p>;
+  return <p className={`mh-note mt-4 rounded-r-[14px] bg-paper-deep/45 py-3 pr-4 ${className}`}>{children}</p>;
 }
 
 export function EnquiryBand({
@@ -683,13 +724,13 @@ export function EnquiryBand({
   intro?: string;
 }) {
   return (
-    <section className="border-y border-line bg-paper-deep">
+    <section className="border-y border-line bg-paper-deep shadow-[inset_0_1px_0_rgb(255_255_255/0.55)]">
       <div className="mh-container flex flex-col gap-5 py-10 lg:flex-row lg:items-center lg:justify-between lg:py-12">
         <div className="max-w-xl">
           <h2 className="mh-h2">{title}</h2>
           <p className="mt-2 text-[15px] leading-6 text-body">{intro}</p>
         </div>
-        <CtaPair message={message} className="shrink-0" />
+        <CtaPair message={message} className="w-full shrink-0 lg:w-auto" />
       </div>
     </section>
   );

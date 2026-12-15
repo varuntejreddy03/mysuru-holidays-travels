@@ -19,45 +19,65 @@ export function enquireMessage(trip: string): string {
 
 export interface Photo {
   src: string;
-  /** Intrinsic width of the Wikimedia thumbnail in src (height varies by file). */
+  /** Responsive candidates, e.g. '/images/goa-beach-small.webp 768w, /images/goa-beach.webp 1536w'. Local photos only. */
+  srcSet?: string;
+  /** Default sizes hint for srcSet; components may override per layout. Local photos only. */
+  sizes?: string;
+  /** Intrinsic width of the image in src. */
   width: number;
+  /** Intrinsic height of the image in src, when known (local photos: 1024). */
+  height?: number;
   alt: string;
   caption: string;
+  /** Wikimedia Commons file page for attribution; empty string for local photos (no attribution link to render). */
   filePage: string;
+  /** True for AI-generated illustrative scenes served from public/images/ — never an actual/operator photo. */
+  local?: boolean;
 }
 
 const W = 'https://upload.wikimedia.org/wikipedia/commons/thumb';
 const C = 'https://commons.wikimedia.org/wiki/File:';
 
+/**
+ * Local AI-generated illustrative scene from public/images/ (1536x1024, plus a
+ * 768x512 '-small' variant). Alt/caption must say 'illustrative' — these are
+ * not photographs of the place, the operator's fleet, or any real vehicle.
+ */
+function localPhoto(slug: string, alt: string, caption: string): Photo {
+  return {
+    src: `/images/${slug}.webp`,
+    srcSet: `/images/${slug}-small.webp 768w, /images/${slug}.webp 1536w`,
+    sizes: '(max-width: 768px) 100vw, 1536px',
+    width: 1536,
+    height: 1024,
+    alt,
+    caption,
+    filePage: '',
+    local: true,
+  };
+}
+
 export const photos = {
-  mysorePalace: {
-    src: `${W}/8/8d/Mysore_Palace_S-KA-748.jpg/1280px-Mysore_Palace_S-KA-748.jpg`,
-    width: 1280,
-    alt: 'Mysore Palace front facade with its red domes',
-    caption: 'Mysore Palace',
-    filePage: `${C}Mysore_Palace_S-KA-748.jpg`,
-  },
-  airport: {
-    src: `${W}/9/9e/Kempegowda_International_Airport%2C_Bengaluru_%28Ank_Kumar%2C_Infosys%29_01.jpg/1280px-Kempegowda_International_Airport%2C_Bengaluru_%28Ank_Kumar%2C_Infosys%29_01.jpg`,
-    width: 1280,
-    alt: 'Kempegowda International Airport terminal, Bengaluru',
-    caption: 'Kempegowda International Airport, Bengaluru',
-    filePage: `${C}Kempegowda_International_Airport,_Bengaluru_(Ank_Kumar,_Infosys)_01.jpg`,
-  },
-  vidhanaSoudha: {
-    src: `${W}/e/e4/Vidhana_Soudha%2C_front_%2801%29.jpg/960px-Vidhana_Soudha%2C_front_%2801%29.jpg`,
-    width: 960,
-    alt: 'Vidhana Soudha building in Bangalore',
-    caption: 'Vidhana Soudha, Bangalore',
-    filePage: `${C}Vidhana_Soudha,_front_(01).jpg`,
-  },
-  bangalore: {
-    src: `${W}/a/a5/Bangalore_Panorama.jpg/960px-Bangalore_Panorama.jpg`,
-    width: 960,
-    alt: 'Panoramic view of Bangalore city',
-    caption: 'Bangalore',
-    filePage: `${C}Bangalore_Panorama.jpg`,
-  },
+  mysorePalace: localPhoto(
+    'mysore-palace',
+    'Illustrative AI-generated scene of Mysore Palace, Mysore',
+    'Mysore Palace (illustrative scene)',
+  ),
+  airport: localPhoto(
+    'airport',
+    'Illustrative AI-generated scene of a cab at an airport terminal in Bangalore',
+    'Bangalore airport cab (illustrative scene)',
+  ),
+  vidhanaSoudha: localPhoto(
+    'bangalore-local',
+    'Illustrative AI-generated scene of a cab near Vidhana Soudha, Bangalore',
+    'Vidhana Soudha, Bangalore (illustrative scene)',
+  ),
+  bangalore: localPhoto(
+    'bangalore-local',
+    'Illustrative AI-generated scene of a cab near Vidhana Soudha, Bangalore',
+    'Bangalore (illustrative scene)',
+  ),
   chamundi: {
     src: `${W}/d/d1/Chamundeshwari_Temple_Mysore.jpg/960px-Chamundeshwari_Temple_Mysore.jpg`,
     width: 960,
@@ -65,41 +85,41 @@ export const photos = {
     caption: 'Chamundeshwari Temple, Chamundi Hills',
     filePage: `${C}Chamundeshwari_Temple_Mysore.jpg`,
   },
-  abbeyFalls: {
-    src: `${W}/5/51/Abbey_falls_2010.jpg/1280px-Abbey_falls_2010.jpg`,
-    width: 1280,
-    alt: 'Abbey Falls near Madikeri, Coorg',
-    caption: 'Abbey Falls, Coorg',
-    filePage: `${C}Abbey_falls_2010.jpg`,
-  },
-  mullayanagiri: {
-    src: `${W}/a/a3/Mullayanagiri_Peak1.jpg/960px-Mullayanagiri_Peak1.jpg`,
-    width: 960,
-    alt: 'Mullayanagiri peak near Chikmagalur',
-    caption: 'Mullayanagiri, Chikmagalur',
-    filePage: `${C}Mullayanagiri_Peak1.jpg`,
-  },
-  goa: {
-    src: `${W}/9/9c/Palolem_Beach%2C_South_Goa.jpg/1280px-Palolem_Beach%2C_South_Goa.jpg`,
-    width: 1280,
-    alt: 'Palolem Beach in South Goa',
-    caption: 'Palolem Beach, Goa',
-    filePage: `${C}Palolem_Beach,_South_Goa.jpg`,
-  },
-  nandiHills: {
-    src: `${W}/5/59/Panoramic_view_from_Nandi_Hills.jpg/960px-Panoramic_view_from_Nandi_Hills.jpg`,
-    width: 960,
-    alt: 'View over the plains from Nandi Hills',
-    caption: 'Nandi Hills',
-    filePage: `${C}Panoramic_view_from_Nandi_Hills.jpg`,
-  },
-  gaganachukki: {
-    src: `${W}/4/46/Gaganachukki_waterfalls%2C_Karnataka%2C_India_%282006%29_3.jpg/960px-Gaganachukki_waterfalls%2C_Karnataka%2C_India_%282006%29_3.jpg`,
-    width: 960,
-    alt: 'Gaganachukki Falls on the Kaveri at Shivanasamudra',
-    caption: 'Gaganachukki Falls, Shivanasamudra',
-    filePage: `${C}Gaganachukki_waterfalls,_Karnataka,_India_(2006)_3.jpg`,
-  },
+  abbeyFalls: localPhoto(
+    'coorg-coffee',
+    'Illustrative AI-generated scene of a coffee estate in Coorg',
+    'Coffee estate, Coorg (illustrative scene)',
+  ),
+  mullayanagiri: localPhoto(
+    'chikmagalur-hills',
+    'Illustrative AI-generated scene of green hills near Chikmagalur',
+    'Chikmagalur hills (illustrative scene)',
+  ),
+  goa: localPhoto(
+    'goa-beach',
+    'Illustrative AI-generated scene of a beach in Goa',
+    'Goa beach (illustrative scene)',
+  ),
+  nandiHills: localPhoto(
+    'nandi-hills',
+    'Illustrative AI-generated scene of sunrise over Nandi Hills near Bangalore',
+    'Nandi Hills (illustrative scene)',
+  ),
+  gaganachukki: localPhoto(
+    'mysore-waterfalls',
+    'Illustrative AI-generated scene of waterfalls near Mysore',
+    'Waterfalls near Mysore (illustrative scene)',
+  ),
+  airportPoster: localPhoto(
+    'airport-poster',
+    'Illustrative AI-generated scene of a cab at an airport terminal in Bangalore',
+    'Bangalore airport cab (illustrative scene)',
+  ),
+  bangaloreLocal: localPhoto(
+    'bangalore-local',
+    'Illustrative AI-generated scene of a cab near Vidhana Soudha, Bangalore',
+    'Bangalore local packages (illustrative scene)',
+  ),
   pondicherry: {
     src: `${W}/8/82/Beach_Promenade%2C_Pondicherry%2C_India.jpg/960px-Beach_Promenade%2C_Pondicherry%2C_India.jpg`,
     width: 960,

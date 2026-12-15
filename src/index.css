@@ -35,11 +35,11 @@
   --font-sans: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --radius-sm: 0.5rem;
-  --radius-md: 0.625rem; /* buttons 10px */
-  --radius-lg: 0.875rem; /* cards 14px */
-  --radius-xl: 0.875rem;
+  --radius-md: 0.8125rem; /* buttons/inputs 13px (12–14) */
+  --radius-lg: 1.25rem; /* cards 20px (18–22) */
+  --radius-xl: 1.25rem;
 
-  --shadow-card: 0 1px 2px rgb(32 27 23 / 0.05);
+  --shadow-card: 0 1px 2px rgb(32 27 23 / 0.05), 0 8px 24px rgb(62 40 20 / 0.05);
   --shadow-bar: 0 -1px 8px rgb(32 27 23 / 0.1);
 
   --text-xs: 0.8125rem;
@@ -53,7 +53,7 @@
 }
 
 :root {
-  --container-max: 72.5rem; /* 1160px */
+  --container-max: 75rem; /* 1200px */
   --container-pad: 1rem; /* 16px mobile gutters */
   --space-section: 2.5rem; /* 40px mobile (36–44) */
   --header-height: 3.75rem;
@@ -800,20 +800,31 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .mh-welcome .mh-kicker::before { animation: mh-draw 520ms var(--ease-out); }
-  .mh-welcome .mh-h1 span { animation: mh-headline 620ms var(--ease-out) backwards; }
-  .mh-welcome .mh-h1 span + span { animation-delay: 85ms; }
-  .mh-welcome .mh-lead { animation: mh-arrive 650ms var(--ease-out); }
-  .mh-terminal { animation: mh-camera 9s ease-in-out -3s infinite; }
-  .mh-airliner { animation: mh-takeoff 9s linear -3s infinite; }
+  .mh-welcome .mh-h1 span { animation: mh-headline 600ms var(--ease-out) backwards; }
+  .mh-welcome .mh-h1 span + span { animation-delay: 80ms; }
+  .mh-welcome .mh-lead { animation: mh-arrive 600ms var(--ease-out); }
+  /* Background slow zoom 1 -> 1.04 over 12s, begins mid-zoom (visible). */
+  .mh-terminal { animation: mh-camera 12s ease-in-out -4s infinite alternate; }
+  /* Aircraft: enters left, climbs, exits right; 11s loop, negative delay
+     so it is already in frame on load; both loop ends are off-canvas. */
+  .mh-airliner { animation: mh-takeoff 11s linear -3.8s infinite; }
   .mh-motion-toggle { display: grid; }
-  .mh-airport-art[data-paused="true"] img { animation-play-state: paused; }
+  .mh-airport-art[data-paused="true"] img,
+  .mh-airport-art[data-paused="true"] .mh-airliner,
+  .mh-airport-art.mh-paused img,
+  [data-paused="true"] .mh-terminal,
+  [data-paused="true"] .mh-airliner,
+  .mh-paused .mh-terminal,
+  .mh-paused .mh-airliner { animation-play-state: paused; }
   .mh-package-card, .mh-destination-card {
-    animation: mh-arrive 420ms var(--ease-out) backwards;
+    animation: mh-arrive 480ms var(--ease-out) backwards;
   }
-  .mh-package-card:nth-child(3n+2) { animation-delay: 65ms; }
-  .mh-package-card:nth-child(3n) { animation-delay: 130ms; }
-  .mh-btn svg { transition: transform 220ms var(--ease-out); }
-  .mh-btn:is(:hover,:focus-visible) svg { transform: rotate(-9deg) scale(1.1); }
+  .mh-package-card:nth-child(3n+2) { animation-delay: 70ms; }
+  .mh-package-card:nth-child(3n) { animation-delay: 140ms; }
+  .mh-btn svg, .mh-arrow-link svg { transition: transform 200ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .mh-btn:hover svg { transform: translateX(2px); }
+  }
   @supports (animation-timeline: view()) {
     .mh-destination-card, .mh-package-card {
       animation: mh-arrive linear both;
@@ -823,18 +834,20 @@
   }
 }
 @keyframes mh-draw { from { transform: scaleX(0); } }
-@keyframes mh-arrive { from { transform: translateY(12px); opacity: .78; } }
+@keyframes mh-arrive { from { transform: translateY(14px); opacity: .78; } }
+/* Transform-only entrance: prices stay fully readable from first paint. */
+@keyframes mh-rise { from { transform: translateY(12px); } to { transform: translateY(0); } }
 @keyframes mh-headline {
-  from { transform: translateY(.32em); opacity: .72; }
+  from { transform: translateY(14px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 @keyframes mh-camera {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.04); }
+  from { transform: scale(1); }
+  to { transform: scale(1.04); }
 }
 @keyframes mh-takeoff {
-  from { transform: translate(-290%, 145%) scale(.8); }
-  to { transform: translate(450%, -245%) scale(1.12); }
+  from { transform: translate(-310%, 150%) scale(.82); }
+  to { transform: translate(470%, -250%) scale(1.1); }
 }
 
 .mh-landscape { display: block; }
@@ -1013,10 +1026,17 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .mh-hero-in { animation: mh-hero-in 680ms var(--ease-out) backwards; }
-  .mh-welcome .mh-h1 span { animation-duration: 720ms; }
-  .mh-welcome .mh-h1 span + span { animation-delay: 130ms; }
-  .mh-airport-art { animation: mh-hero-in 820ms var(--ease-out) 180ms backwards; }
+  .mh-hero-in { animation: mh-hero-in 600ms var(--ease-out) backwards; }
+  /* Fare strip carries prices: rise only, never opacity-0. */
+  .mh-quick-fares .mh-hero-in { animation-name: mh-rise; }
+  .mh-airport-art { animation: mh-hero-in 700ms var(--ease-out) 120ms backwards; }
+  /* Mobile nav links stagger in under the menu container animation. */
+  .mh-mobile-nav[data-state="open"] a { animation: mh-rise 260ms var(--ease-out) backwards; }
+  .mh-mobile-nav[data-state="open"] a:nth-child(2) { animation-delay: 30ms; }
+  .mh-mobile-nav[data-state="open"] a:nth-child(3) { animation-delay: 60ms; }
+  .mh-mobile-nav[data-state="open"] a:nth-child(4) { animation-delay: 90ms; }
+  .mh-mobile-nav[data-state="open"] a:nth-child(5) { animation-delay: 120ms; }
+  .mh-mobile-nav[data-state="open"] a:nth-child(6) { animation-delay: 150ms; }
 }
 @keyframes mh-hero-in {
   from { opacity: 0; transform: translateY(18px); }
@@ -1031,13 +1051,13 @@
   }
 }
 @media (max-width: 30rem) {
-  .mh-hero-ctas > a { flex: 1 1 0; padding-inline: .625rem; font-size: .875rem; white-space: nowrap; }
+  .mh-hero-ctas > a { flex: 1 1 12.5rem; padding-inline: .625rem; font-size: .875rem; white-space: nowrap; } /* QA fix: labels clipped side-by-side <=430px; wrap to full-width rows */
   .mh-hero-ctas > a svg { width: 16px; height: 16px; }
 }
 
 /* Instagram reel cards */
-.mh-reel-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
-@media (min-width: 48rem) { .mh-reel-grid { grid-template-columns: repeat(4, 1fr); } }
+.mh-reel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; } /* QA fix: min-content blowout overflowed page at 320/375/768 */
+@media (min-width: 48rem) { .mh-reel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .mh-reel-card { display: flex; flex-direction: column; gap: .5rem; padding: .625rem; border: 1px solid var(--color-line); border-radius: 1rem; background: #fff; text-decoration: none; box-shadow: 0 1px 3px rgb(32 27 23 / .06); transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out); }
 .mh-reel-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgb(32 27 23 / .14); }
 .mh-reel-card:active { transform: scale(.98); }
@@ -1046,13 +1066,368 @@
 .mh-reel-media img, .mh-reel-media svg.mh-landscape { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 400ms var(--ease-out); }
 .mh-reel-card:hover .mh-reel-media img { transform: scale(1.05); }
 .mh-reel-gradient { position: absolute; inset: 0; background: linear-gradient(160deg, #f47a31, #b3440c 55%, #201b17); }
-.mh-reel-play { position: absolute; inset: 0; margin: auto; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 999px; background: rgb(32 27 23 / .55); color: #fff; backdrop-filter: blur(2px); transition: transform 220ms var(--ease-out), background 220ms; }
+.mh-reel-play { position: absolute; inset: 0; margin: auto; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 999px; background: rgb(32 27 23 / .72); color: #fff; transition: transform 220ms var(--ease-out), background 220ms; }
 .mh-reel-play svg { width: 24px; height: 24px; margin-left: 3px; }
 .mh-reel-card:hover .mh-reel-play { transform: scale(1.1); background: var(--color-brand); }
 .mh-reel-label { font-family: var(--font-display, inherit); font-weight: 700; color: var(--color-ink); line-height: 1.25; }
-.mh-reel-btn { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem .75rem; border-radius: 999px; border: 1.5px solid var(--color-brand); color: var(--color-brand-dark, #a5410a); font-weight: 700; font-size: .8125rem; white-space: nowrap; transition: background 200ms, color 200ms; }
+.mh-reel-btn { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .5rem .75rem; border-radius: 13px; border: 1.5px solid var(--color-brand); color: var(--color-brand-dark, #a5410a); font-weight: 700; font-size: .8125rem; text-align: center; transition: background 200ms, color 200ms; }
 .mh-reel-card:hover .mh-reel-btn { background: var(--color-brand); color: #fff; }
 @media (prefers-reduced-motion: reduce) {
   .mh-reel-card, .mh-reel-media img, .mh-reel-play { transition: none !important; }
   .mh-reel-card:hover, .mh-reel-card:active, .mh-reel-card:hover .mh-reel-media img, .mh-reel-card:hover .mh-reel-play { transform: none !important; }
+}
+
+/* ===========================================================================
+   2026-12-15 premium pass — typography + components (Agent 3, CSS owner)
+   Fonts unchanged: Bricolage Grotesque display/pricing, Nunito body/buttons.
+   Palette: ivory #FBF6EE · orange #F47A31 · dark orange #A5410A ·
+   ink #201B17 · WhatsApp #11683D · white. No glass/glow/excess gradients.
+   Ease everywhere: cubic-bezier(.22,1,.36,1) via --ease-out.
+   New classes for other agents: .mh-hero-grid (+ .mh-hero-copy/.mh-hero-visual,
+   alias of .mh-intro 47/53), .mh-hero-price, .mh-price-lg, .mh-pricing-table
+   (alias of .mh-fare-table), .mh-faq/.mh-faq-item/.mh-faq-q/.mh-faq-a
+   (works on <details> or div), .mh-breadcrumb, .mh-label, .mh-paused.
+=========================================================================== */
+@layer base {
+  body {
+    font-size: clamp(1rem, 0.97rem + 0.15vw, 1.125rem); /* 16 mobile -> 18 desktop */
+    line-height: 1.6;
+  }
+  h1, h2, h3, .mh-card-title { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+}
+
+@layer components {
+  /* ---- Typography scale (clamp) --------------------------------------- */
+  .mh-h1, .mh-welcome .mh-h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.125rem, 1.25rem + 3.4vw, 4rem); /* 34 -> 64 */
+    font-weight: 780;
+    line-height: 1.06;
+    letter-spacing: -0.022em;
+  }
+  @media (max-width: 22.5rem) {
+    .mh-h1-long { font-size: 1.875rem; line-height: 1.12; } /* 30 at 320px */
+  }
+  .mh-h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.625rem, 1.25rem + 1.5vw, 2.625rem); /* 26 -> 42 */
+    font-weight: 760;
+    line-height: 1.12;
+    letter-spacing: -0.018em;
+  }
+  .mh-card-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1.15rem + 0.45vw, 1.625rem); /* 20 -> 26 */
+    font-weight: 740;
+    line-height: 1.18;
+    letter-spacing: -0.012em;
+  }
+  .mh-package-card .mh-card-title {
+    font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.625rem); /* 22 -> 26 */
+    line-height: 1.16;
+  }
+  .mh-lead, .mh-welcome .mh-lead {
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem); /* 17 -> 19 */
+    line-height: 1.55;
+  }
+  .mh-kicker { font-weight: 700; }
+
+  /* Pricing: Bricolage 700/800, tabular, readable immediately ---------- */
+  .mh-price, .mh-fare-amount, .mh-hero-price, .mh-price-lg {
+    font-family: var(--font-display);
+    font-weight: 800;
+    color: var(--color-brand-dark);
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+  }
+  .mh-price { font-size: 1.0625rem; line-height: 1.35; }
+  .mh-fare-amount {
+    font-size: clamp(2.25rem, 2rem + 1vw, 2.75rem); /* 36 -> 44 */
+    line-height: 1.08;
+    letter-spacing: -0.018em;
+  }
+  .mh-fare-amount-sm { font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.625rem); line-height: 1.15; }
+  .mh-hero-price { font-size: clamp(2.5rem, 2.1rem + 1.6vw, 3.5rem); line-height: 1.05; letter-spacing: -0.02em; }
+  .mh-price-lg { font-size: clamp(1.75rem, 1.55rem + 0.8vw, 2.25rem); line-height: 1.1; }
+  .mh-price-enquiry { font-family: var(--font-sans); font-weight: 700; }
+
+  /* ---- Buttons: Nunito 700, 48px, 13px radius, lift + icon move ------- */
+  .mh-btn, .mh-arrow-link, .mh-link {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    min-height: 3rem; /* 48px */
+    border-radius: 0.8125rem; /* 13px */
+  }
+  .mh-btn { font-size: 1rem; padding-inline: 1.375rem; }
+  .mh-btn svg, .mh-arrow-link svg, .mh-link svg { width: 20px; height: 20px; flex-shrink: 0; }
+  .mh-arrow-link .mh-arrow, .mh-link .mh-arrow { width: 18px; height: 18px; }
+  .mh-btn:focus-visible, .mh-arrow-link:focus-visible, .mh-link:focus-visible,
+  .mh-icon-link:focus-visible, .mh-home-fare-link:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px rgb(244 122 49 / 0.35);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mh-btn:hover, .mh-arrow-link:hover, .mh-link:hover { transform: translateY(-2px); }
+    .mh-arrow-link:hover .mh-arrow, .mh-link:hover .mh-arrow,
+    .mh-package-card:hover .mh-arrow, .mh-home-fare-link:hover .mh-arrow {
+      transform: translateX(4px);
+    }
+  }
+  .mh-btn:active, .mh-arrow-link:active, .mh-link:active { transform: translateY(0) scale(0.98); }
+  .mh-icon-link { border-radius: 0.8125rem; font-weight: 700; }
+  .mh-icon-link svg { width: 20px; height: 20px; }
+
+  /* ---- Hero grid 47/53 (new name + existing .mh-intro kept) ----------- */
+  .mh-hero-grid, .mh-intro { display: grid; gap: 1.5rem; align-items: center; }
+  .mh-hero-copy, .mh-hero-visual { min-width: 0; }
+  @media (min-width: 64rem) {
+    .mh-hero-grid, .mh-intro { grid-template-columns: 47fr 53fr; gap: 2.5rem; }
+  }
+  /* Flat ivory hero: drop decorative radial gradients. */
+  .mh-welcome { background: none; }
+  .mh-welcome .mh-h1 strong {
+    background: none;
+    box-shadow: inset 0 -0.14em 0 rgb(244 122 49 / 0.45);
+    padding-inline: 0.02em;
+  }
+  .mh-hero-chips li { background: #fff; }
+  .mh-airport-art {
+    border-radius: 1.375rem;
+    border: 1px solid var(--color-line);
+    box-shadow: 0 14px 36px rgb(62 40 20 / 0.14);
+  }
+  .mh-airliner { width: 16%; } /* 15–17% of hero visual */
+  .mh-motion-toggle {
+    width: 48px; height: 48px;
+    background: rgb(32 27 23 / 0.82);
+    border: 1px solid rgb(255 255 255 / 0.6);
+  }
+  .mh-motion-toggle svg { width: 20px; height: 20px; }
+  .mh-hero-media { border-radius: 1.25rem; }
+
+  /* ---- Package / destination cards ------------------------------------ */
+  /* Equal heights via existing subgrid (row-gap must stay 0: subgrid rows
+     inherit it); card separation comes from card margin-bottom below. */
+  .mh-destination-card { height: 100%; }
+  .mh-package-card, .mh-destination-card {
+    border: 1px solid var(--color-line);
+    border-radius: 1.25rem; /* 20px */
+    background: #fff;
+    box-shadow: var(--shadow-card);
+    transition: box-shadow 350ms var(--ease-out), border-color 350ms var(--ease-out),
+      transform 350ms var(--ease-out);
+  }
+  .mh-package-card { margin-bottom: 1.5rem; }
+  .mh-package-card__media img, .mh-destination-card img {
+    aspect-ratio: 16 / 9;
+    transition: transform 350ms var(--ease-out);
+  }
+  @media (max-width: 39.999rem) {
+    .mh-package-card__media img, .mh-destination-card img { aspect-ratio: 16 / 9; height: auto; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mh-package-card:hover, .mh-package-card:focus-within,
+    .mh-destination-card:hover, .mh-destination-card:focus-within {
+      border-color: #c7af95;
+      box-shadow: 0 16px 36px rgb(62 40 20 / 0.14);
+      transform: translateY(-3px);
+    }
+    .mh-package-card:hover .mh-package-card__media img,
+    .mh-package-card:focus-within .mh-package-card__media img,
+    .mh-destination-card:hover img { transform: scale(1.05); }
+  }
+  .mh-package-card .mh-arrow { transition: transform 350ms var(--ease-out); }
+  .mh-card { border-radius: 1.25rem; box-shadow: var(--shadow-card); }
+
+  /* ---- Pricing tables (alias .mh-pricing-table) ----------------------- */
+  .mh-fare-surface { border-radius: 1.125rem; box-shadow: var(--shadow-card); }
+  .mh-fare-table caption, .mh-pricing-table caption {
+    padding: 0.875rem 1.25rem 0.25rem;
+    text-align: left;
+    font-family: var(--font-display);
+    font-size: 1.125rem; font-weight: 740; line-height: 1.3; color: var(--color-ink);
+  }
+  .mh-pricing-table { width: 100%; border-collapse: collapse; text-align: left; }
+  .mh-fare-table .mh-price, .mh-pricing-table .mh-price { font-size: 1.125rem; }
+  .mh-fare-table tbody th, .mh-pricing-table tbody th { font-weight: 700; }
+  .mh-fare-row .mh-price { font-size: 1.25rem; }
+
+  /* ---- Inputs ---------------------------------------------------------- */
+  .mh-label { display: block; margin-bottom: 0.375rem; font-size: 0.9375rem; font-weight: 700; line-height: 1.35; color: var(--color-ink); }
+  .mh-input {
+    min-height: 3rem;
+    border-radius: 0.75rem; /* 12px */
+    font-family: var(--font-sans);
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .mh-input:focus-visible {
+    outline: none;
+    border-color: var(--color-brand-dark);
+    box-shadow: 0 0 0 4px rgb(244 122 49 / 0.32);
+  }
+  textarea.mh-input { min-height: 7rem; resize: vertical; }
+  select.mh-input { cursor: pointer; }
+
+  /* ---- Breadcrumbs (existing nav[aria-label] + .mh-breadcrumb) -------- */
+  nav[aria-label="Breadcrumb"], .mh-breadcrumb {
+    font-size: 0.875rem; font-weight: 600; line-height: 1.4; color: var(--color-body);
+  }
+  nav[aria-label="Breadcrumb"] a, .mh-breadcrumb a {
+    position: relative; color: var(--color-brand-dark); text-decoration: none;
+  }
+  nav[aria-label="Breadcrumb"] a::after, .mh-breadcrumb a::after {
+    content: ""; position: absolute; inset: auto 0 0.35rem; height: 2px;
+    background: var(--color-brand); transform: scaleX(0); transform-origin: left;
+    transition: transform 220ms var(--ease-out);
+  }
+  nav[aria-label="Breadcrumb"] a:is(:hover, :focus-visible)::after,
+  .mh-breadcrumb a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+  nav[aria-label="Breadcrumb"] [aria-current="page"], .mh-breadcrumb [aria-current="page"] {
+    color: var(--color-ink); font-weight: 700;
+  }
+
+  /* ---- Nav underline: current page stays underlined ------------------- */
+  nav[aria-label="Main"] a:not(.mh-btn)[aria-current]::after { transform: scaleX(1); }
+  .mh-mobile-nav a { transition: color 160ms ease, background-color 160ms ease; }
+  .mh-mobile-nav a:hover { color: var(--color-brand-darker); }
+
+  /* ---- FAQ accordion (details/summary or div pattern) ----------------- */
+  .mh-faq { border-block: 1px solid var(--color-line); }
+  .mh-faq-item { border-bottom: 1px solid var(--color-line); }
+  .mh-faq-item:last-child { border-bottom: 0; }
+  details.mh-faq-item > summary, .mh-faq-q {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    min-height: 3.5rem; padding-block: 0.875rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+    font-weight: 720; line-height: 1.25; color: var(--color-ink);
+    cursor: pointer; list-style: none; text-wrap: balance;
+  }
+  details.mh-faq-item > summary::-webkit-details-marker { display: none; }
+  details.mh-faq-item > summary::after, .mh-faq-q::after {
+    content: ""; flex-shrink: 0; width: 10px; height: 10px;
+    border-right: 2.5px solid var(--color-brand-dark);
+    border-bottom: 2.5px solid var(--color-brand-dark);
+    transform: rotate(45deg); transition: transform 260ms var(--ease-out);
+  }
+  details.mh-faq-item[open] > summary::after,
+  .mh-faq-item[data-open="true"] .mh-faq-q::after { transform: rotate(225deg); }
+  details.mh-faq-item > summary:focus-visible, .mh-faq-q:focus-visible {
+    outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 6px;
+  }
+  .mh-faq-a { padding-bottom: 1.125rem; max-width: 62ch; line-height: 1.6; }
+  @supports (interpolate-size: allow-keywords) {
+    details.mh-faq-item { interpolate-size: allow-keywords; }
+    details.mh-faq-item::details-content {
+      height: 0; overflow: clip;
+      transition: height 300ms var(--ease-out), content-visibility 300ms allow-discrete;
+    }
+    details.mh-faq-item[open]::details-content { height: auto; }
+  }
+
+  /* ---- Route line draw -------------------------------------------------- */
+  .mh-route[data-route-state="draw"]::before { transition: transform 700ms var(--ease-out); }
+  .mh-route li { line-height: 1.5; }
+
+  /* ---- Footer ------------------------------------------------------------ */
+  .mh-footer a { transition: color 160ms ease; text-underline-offset: 4px; }
+  .mh-footer a:hover { color: var(--color-brand); text-decoration: underline; }
+  .mh-footer .mh-card-title { color: #fff; }
+  .mh-footer .mh-btn:hover { color: #fff; text-decoration: none; }
+}
+
+/* Reduced motion: no loops/entrance; aircraft visible and static. */
+@media (prefers-reduced-motion: reduce) {
+  .mh-airliner, .mh-terminal, .mh-welcome .mh-h1 span, .mh-welcome .mh-lead,
+  .mh-welcome .mh-kicker::before, .mh-package-card, .mh-destination-card,
+  .mh-mobile-nav a, .mh-hero-in, .mh-airport-art {
+    animation: none !important;
+  }
+  .mh-airliner { transform: none !important; opacity: 0.92; } /* in frame, static */
+  .mh-terminal { transform: none !important; }
+  .mh-welcome .mh-h1 span { opacity: 1 !important; transform: none !important; }
+  .mh-package-card:hover, .mh-destination-card:hover,
+  .mh-package-card:hover .mh-package-card__media img,
+  .mh-destination-card:hover img,
+  .mh-btn:hover, .mh-btn:hover svg, .mh-arrow-link:hover .mh-arrow,
+  .mh-package-card:hover .mh-arrow, .mh-home-fare-link:hover .mh-arrow,
+  .mh-motion-toggle:hover { transform: none !important; }
+  details.mh-faq-item::details-content { transition: none !important; }
+  .mh-route::before { transform: none !important; transition: none !important; }
+}
+
+/* Secondary buttons — split-arrow chip pattern (21st.dev reference only,
+   clean-room): soft filled surface, arrow in circle chip, hover fill sweep.
+   Fixes pill-outline look; radius 13px, min 48px. Primary WA/call unchanged. */
+.mh-arrow-link, .mh-btn-brand, .mh-btn-call, .mh-reel-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.125rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.8125rem;
+  background: #fff;
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgb(32 27 23 / 0.06);
+  transition: color 280ms var(--ease-out), border-color 280ms var(--ease-out),
+    transform 220ms var(--ease-out), box-shadow 280ms var(--ease-out);
+}
+.mh-arrow-link::before, .mh-btn-brand::before, .mh-btn-call::before, .mh-reel-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 340ms var(--ease-out);
+}
+.mh-arrow-link .mh-arrow {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.4375rem;
+  border-radius: 999px;
+  background: var(--color-paper-deep);
+  color: var(--color-brand-dark);
+  transition: transform 280ms var(--ease-out), background 280ms var(--ease-out), color 280ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mh-arrow-link:hover, .mh-btn-brand:hover, .mh-btn-call:hover, .mh-reel-card:hover .mh-reel-btn {
+    color: #fff;
+    border-color: var(--color-ink);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgb(32 27 23 / 0.18);
+  }
+  .mh-arrow-link:hover::before, .mh-btn-brand:hover::before, .mh-btn-call:hover::before,
+  .mh-reel-card:hover .mh-reel-btn::before { transform: scaleX(1); }
+  .mh-arrow-link:hover .mh-arrow {
+    background: var(--color-brand);
+    color: #fff;
+    transform: translateX(3px);
+  }
+}
+.mh-arrow-link:focus-visible, .mh-btn-brand:focus-visible, .mh-btn-call:focus-visible {
+  outline: 3px solid var(--focus-ring, var(--color-brand));
+  outline-offset: 2px;
+}
+.mh-arrow-link:active, .mh-btn-brand:active, .mh-btn-call:active { transform: scale(0.98); }
+.mh-btn-call, .mh-btn-brand { padding-inline: 1.125rem; }
+.mh-reel-btn { padding-inline: 0.875rem; }
+.mh-footer .mh-arrow-link { background: rgb(255 255 255 / 0.08); border-color: rgb(255 255 255 / 0.25); color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .mh-arrow-link, .mh-arrow-link::before, .mh-arrow-link .mh-arrow,
+  .mh-btn-brand, .mh-btn-brand::before, .mh-btn-call, .mh-btn-call::before,
+  .mh-reel-btn, .mh-reel-btn::before { transition: none !important; }
+  .mh-arrow-link:hover, .mh-btn-brand:hover, .mh-btn-call:hover { transform: none !important; }
 }
