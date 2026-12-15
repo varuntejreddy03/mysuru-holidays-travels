@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import {
   BUSINESS,
   PHONE_DISPLAY,
@@ -11,6 +11,105 @@ import {
 } from './data';
 
 /* Shared chrome + primitives (Roles A/B/F). Visual system in index.css. */
+
+
+/* Letter-by-letter heading: staggered entrance on load/scroll, tap or
+   Enter/Space replays a wave. Accessible name is the plain text via
+   aria-label; split spans are aria-hidden. Reduced-motion = static (CSS). */
+export type HeadingPart = { text: string; className?: string; unit?: boolean; strong?: boolean };
+
+export function AnimatedHeading({
+  as: Tag = 'h2',
+  text,
+  lines,
+  className = '',
+  immediate = false,
+}: {
+  as?: 'h1' | 'h2';
+  text: string;
+  /** Optional line/segment layout; defaults to one line of plain text. */
+  lines?: HeadingPart[][];
+  className?: string;
+  /** Animate on load (hero / page H1) instead of on scroll into view. */
+  immediate?: boolean;
+}) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const [state, setState] = useState<'static' | 'pending' | 'in'>(immediate ? 'in' : 'static');
+  const [wave, setWave] = useState(0);
+  useEffect(() => {
+    if (immediate) return;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setState('pending');
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setState('in');
+          io.disconnect();
+        }
+      },
+      { threshold: 0.35, rootMargin: '0px 0px -4% 0px' },
+    );
+    io.observe(el);
+    const fallback = window.setTimeout(() => setState('in'), 2400);
+    return () => { io.disconnect(); window.clearTimeout(fallback); };
+  }, [immediate]);
+  const replay = () => { setState('in'); setWave((w) => w + 1); };
+  const onKeyDown = (e: ReactKeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); replay(); }
+  };
+  let idx = 0;
+  const renderPart = (part: HeadingPart, key: string) => {
+    if (part.unit) {
+      const i = idx; idx += 3;
+      const style = { '--i': i } as CSSProperties;
+      return part.strong ? (
+        <strong key={key} className={`mh-letter-unit ${part.className ?? ''}`} style={style}>{part.text}</strong>
+      ) : (
+        <span key={key} className={`mh-letter-unit ${part.className ?? ''}`} style={style}>{part.text}</span>
+      );
+    }
+    return (
+      <span key={key} className={part.className}>
+        {part.text.split(' ').map((word, wi, words) => (
+          <span key={wi}>
+            <span className="mh-word">
+              {[...word].map((ch, ci) => {
+                const i = idx++;
+                return (
+                  <span key={ci} className="mh-letter" style={{ '--i': i } as CSSProperties}>{ch}</span>
+                );
+              })}
+            </span>
+            {wi < words.length - 1 ? ' ' : null}
+          </span>
+        ))}
+      </span>
+    );
+  };
+  const lineList = lines ?? [[{ text }]];
+  return (
+    <Tag
+      ref={ref}
+      className={`mh-anim-heading ${className}`}
+      aria-label={text}
+      title="Tap to replay animation"
+      tabIndex={0}
+      onClick={replay}
+      onKeyDown={onKeyDown}
+      data-letter-state={state}
+    >
+      <span key={wave} aria-hidden="true" className={`mh-letters ${wave > 0 ? 'mh-letters-wave' : ''}`}>
+        {lineList.map((line, li) => (
+          <span key={li} className={lines ? 'mh-anim-line' : undefined}>
+            {line.map((part, pi) => renderPart(part, `${li}-${pi}`))}
+          </span>
+        ))}
+      </span>
+    </Tag>
+  );
+}
 
 export function Container({
   children,
@@ -569,7 +668,7 @@ export function PageHero({
   return (
     <section className={`mh-container pb-[calc(var(--space-section)/2)] pt-5 ${className}`}>
       <p className="mh-kicker">{kicker}</p>
-      <h1 className="mh-h1 mt-2.5 max-w-3xl">{title}</h1>
+      <AnimatedHeading as="h1" immediate text={title} className="mh-h1 mt-2.5 max-w-3xl" />
       <p className="mh-lead mt-4">{intro}</p>
       {children}
       {photo && (
@@ -640,7 +739,7 @@ export function Section({
   return (
     <section ref={ref} id={id} data-reveal={reveal === 'static' ? undefined : reveal} className={`mh-container mh-section scroll-mt-20 ${className}`}>
       {kicker && <p className="mh-kicker">{kicker}</p>}
-      <h2 className={`mh-h2 max-w-3xl ${kicker ? 'mt-2.5' : ''}`}>{title}</h2>
+      <AnimatedHeading text={title} className={`mh-h2 max-w-3xl ${kicker ? 'mt-2.5' : ''}`} />
       {intro && <p className="mh-lead mt-3">{intro}</p>}
       <div className="mt-6">{children}</div>
     </section>
@@ -729,7 +828,7 @@ export function EnquiryBand({
     <section className="border-y border-line bg-paper-deep shadow-[inset_0_1px_0_rgb(255_255_255/0.55)]">
       <div className="mh-container flex flex-col gap-5 py-10 lg:flex-row lg:items-center lg:justify-between lg:py-12">
         <div className="max-w-xl">
-          <h2 className="mh-h2">{title}</h2>
+          <AnimatedHeading text={title} className="mh-h2" />
           <p className="mt-2 text-[15px] leading-6 text-body">{intro}</p>
         </div>
         <CtaPair message={message} className="w-full shrink-0 lg:w-auto" />

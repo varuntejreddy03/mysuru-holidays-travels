@@ -23,6 +23,7 @@ import {
   type Photo,
 } from './data';
 import {
+  AnimatedHeading,
   ArrowIcon,
   Breadcrumbs,
   CallButton,
@@ -146,7 +147,7 @@ function PageIntro({
 }) {
   return (
     <section className="mh-container pb-6 pt-4 lg:pb-8">
-      <h1 className={`mh-h1 max-w-3xl ${title.length > 38 ? 'mh-h1-long' : ''}`}>{title}</h1>
+      <AnimatedHeading as="h1" immediate text={title} className={`mh-h1 max-w-3xl ${title.length > 38 ? 'mh-h1-long' : ''}`} />
       <p className="mh-lead mt-3">{intro}</p>
       {detail && <p className="mh-support mt-2 max-w-[62ch]">{detail}</p>}
       {children}
@@ -509,12 +510,19 @@ export function HomePage() {
               <p className="mh-kicker mh-hero-in order-1" style={{ animationDelay: '40ms' }}>
                 BANGALORE &amp; MYSORE CAB SERVICES
               </p>
-              <h1 className="mh-h1 order-2 my-0 lg:mb-4 lg:mt-3.5">
-                <span>Bangalore airport</span>{' '}
-                <span>
-                  cabs from <strong className="text-[#A5410A]">{inr(airportFrom)}</strong>
-                </span>
-              </h1>
+              <AnimatedHeading
+                as="h1"
+                immediate
+                text={`Bangalore airport cabs from ${inr(airportFrom)}`}
+                className="mh-h1 mh-hero-letters order-2 my-0 lg:mb-4 lg:mt-3.5"
+                lines={[
+                  [{ text: 'Bangalore airport' }],
+                  [
+                    { text: 'cabs from ' },
+                    { text: inr(airportFrom), unit: true, strong: true, className: 'text-[#A5410A]' },
+                  ],
+                ]}
+              />
               <p className="mh-lead mh-hero-in order-3" style={{ animationDelay: '260ms' }}>
                 Airport pickups and drops in Bangalore. Local cabs and outstation trips from Bangalore and Mysore.
               </p>
@@ -857,7 +865,7 @@ export function AirportPage() {
         <FareBaseline className="mt-4" amount={airportPrices[0].price} unit="per vehicle" />
       </PageIntro>
       <section className="mh-container pb-10 lg:pb-14">
-        <h2 className="mh-h2">Vehicle fares</h2>
+        <AnimatedHeading text="Vehicle fares" className="mh-h2" />
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-5 lg:gap-10">
           <div className="lg:col-span-3">
             <FareTable
@@ -1150,9 +1158,7 @@ export function PackagePage({ pkg }: { pkg: PackageInfo }) {
         <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-10">
           <div>
             <p className="mh-route-detail">{pkg.duration}</p>
-            <h1 className={`mh-h1 mt-2 ${pkg.heading.length > 38 ? 'mh-h1-long' : ''}`}>
-              {pkg.heading}
-            </h1>
+            <AnimatedHeading as="h1" immediate text={pkg.heading} className={`mh-h1 mt-2 ${pkg.heading.length > 38 ? 'mh-h1-long' : ''}`} />
             {pkg.subtitle && (
               <p className="mt-2 text-lg font-medium leading-7 text-body">{pkg.subtitle}</p>
             )}
@@ -1427,7 +1433,7 @@ export function FleetPage() {
         detail="Tell us your group size and trip on WhatsApp, and we will confirm which vehicle fits before you book."
       />
       <section className="mh-container pb-10 lg:pb-14">
-        <h2 className="mh-h2">Rates by vehicle</h2>
+        <AnimatedHeading text="Rates by vehicle" className="mh-h2" />
         <div className="mt-6">
           <FareTable
             caption="Airport, local and multi-day hire rates by vehicle"
@@ -1563,7 +1569,7 @@ export function NotFoundPage() {
   return (
     <section className="mh-container max-w-3xl py-16 text-center lg:py-20">
       <img src="/logo.svg" alt="Mysuru Holidays logo" className="mx-auto h-16 w-auto" width={992} height={431} />
-      <h1 className="mh-h1 mt-8">Page not found</h1>
+      <AnimatedHeading as="h1" immediate text="Page not found" className="mh-h1 mt-8" />
       <p className="mx-auto mt-4 max-w-[62ch]">
         The page you asked for does not exist. Airport cabs, local packages and tour packages are
         linked from the home page, or call us and say where you want to go.
@@ -2036,7 +2042,7 @@ function PaymentSection() {
     <section id="payment" className="mh-container scroll-mt-28 pb-14 lg:pb-16">
       <div className="rounded-[24px] border border-line bg-white p-6 shadow-[0_10px_30px_rgb(32_27_23/0.08)] sm:p-8">
         <p className="mh-kicker">Payment</p>
-        <h2 className="mh-h2 mt-2">Pay by UPI</h2>
+        <AnimatedHeading text="Pay by UPI" className="mh-h2 mt-2" />
         <p className="mh-support mt-3 max-w-[62ch]">
           Scan the QR code with PhonePe or any UPI app, pay the amount agreed on WhatsApp, then
           send us the payment details below.
@@ -2068,7 +2074,7 @@ function PaymentSection() {
           </p>
         </div>
         <form onSubmit={submit} noValidate aria-label="Send payment details">
-          <h2 className="mh-h2">Send payment details</h2>
+          <AnimatedHeading text="Send payment details" className="mh-h2" />
           <div className="mt-6 grid gap-5">
             <div>
               <label htmlFor="pay-amount" className={labelCls}>Amount paid (₹)</label>

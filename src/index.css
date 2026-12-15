@@ -1431,3 +1431,70 @@
   .mh-reel-btn, .mh-reel-btn::before { transition: none !important; }
   .mh-arrow-link:hover, .mh-btn-brand:hover, .mh-btn-call:hover { transform: none !important; }
 }
+
+/* ---- Letter-by-letter headings (tap to replay wave) ---- */
+.mh-anim-heading { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mh-anim-heading:focus-visible {
+  outline: 3px solid var(--focus-ring, var(--color-brand));
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.mh-anim-heading .mh-letters { display: inline; }
+.mh-anim-heading .mh-anim-line { display: block; }
+.mh-anim-heading .mh-word { display: inline-block; white-space: nowrap; }
+.mh-anim-heading .mh-letter,
+.mh-anim-heading .mh-letter-unit {
+  display: inline-block;
+  transform-origin: 50% 85%;
+  will-change: transform, opacity;
+}
+/* Hero overrides: old line-span rules must not block-ify letters. */
+.mh-welcome .mh-h1 .mh-letter,
+.mh-welcome .mh-h1 .mh-word,
+.mh-welcome .mh-h1 .mh-letter-unit { display: inline-block; }
+.mh-welcome .mh-h1 .mh-letters { display: inline; }
+.mh-hero-letters { --letter-step: 32ms; }
+.mh-anim-heading { --letter-step: 24ms; }
+.mh-hero-letters { --letter-step: 32ms; }
+/* Section reveal must not hide the heading itself; letters animate. */
+[data-reveal] .mh-anim-heading { opacity: 1 !important; transform: none !important; transition: none !important; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mh-anim-heading[data-letter-state="pending"] .mh-letter,
+  .mh-anim-heading[data-letter-state="pending"] .mh-letter-unit { opacity: 0; }
+  .mh-anim-heading[data-letter-state="in"] .mh-letter,
+  .mh-anim-heading[data-letter-state="in"] .mh-letter-unit {
+    animation: mh-letter-in 520ms var(--ease-out) backwards;
+    animation-delay: calc(var(--i) * var(--letter-step));
+  }
+  /* Tap replay: wave through the letters (transform only). */
+  .mh-anim-heading[data-letter-state="in"] .mh-letters-wave .mh-letter,
+  .mh-anim-heading[data-letter-state="in"] .mh-letters-wave .mh-letter-unit {
+    animation: mh-letter-wave 560ms var(--ease-out) backwards;
+    animation-delay: calc(var(--i) * 28ms);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mh-anim-heading:hover .mh-letter { color: var(--color-brand-dark); transition: color 180ms ease; }
+  }
+}
+@keyframes mh-letter-in {
+  from { opacity: 0; transform: translateY(.45em) rotate(6deg) scale(.92); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+}
+@keyframes mh-letter-wave {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-.3em) rotate(-5deg); }
+  65% { transform: translateY(.05em) rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mh-anim-heading { cursor: default; }
+  .mh-anim-heading .mh-letter,
+  .mh-anim-heading .mh-letter-unit { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
+/* Hero line rule must only block the two lines, not word/letter spans. */
+.mh-welcome .mh-h1.mh-anim-heading span:not(.mh-anim-line) { display: inline; }
+.mh-welcome .mh-h1.mh-anim-heading .mh-word,
+.mh-welcome .mh-h1.mh-anim-heading .mh-letter,
+.mh-welcome .mh-h1.mh-anim-heading .mh-letter-unit { display: inline-block; }
+.mh-welcome .mh-h1.mh-anim-heading .mh-anim-line { display: block; }
