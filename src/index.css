@@ -844,3 +844,193 @@
   .mh-flight { animation: mh-journey 1.6s ease-out; }
 }
 @keyframes mh-journey { from { stroke-dashoffset: 40; } }
+
+/* ---- 2026-12-15: buttons not links, button + hero motion, reveal ---- */
+@layer components {
+  /* Text-link CTAs become real buttons (semantic <a>, button affordance) */
+  .mh-arrow-link {
+    min-height: 3rem;
+    justify-content: center;
+    padding: 0.625rem 1.125rem;
+    border: 1.5px solid var(--color-brand-dark);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--color-brand-dark);
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 1px 2px rgb(62 40 20 / .06);
+    transition: transform 180ms var(--ease-out), box-shadow 180ms ease,
+      background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+  .mh-arrow-link:hover {
+    background: #fff3e6;
+    color: var(--color-brand-darker);
+    border-color: var(--color-brand-darker);
+  }
+  .mh-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    margin: 0.125rem 0.125rem;
+    padding: 0.4375rem 0.875rem;
+    border: 1.5px solid var(--color-brand-dark);
+    border-radius: 999px;
+    background: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    vertical-align: middle;
+    box-shadow: 0 1px 2px rgb(62 40 20 / .06);
+    transition: transform 180ms var(--ease-out), box-shadow 180ms ease,
+      background-color 160ms ease, color 160ms ease;
+  }
+  .mh-link:hover { background: #fff3e6; color: var(--color-brand-darker); }
+
+  /* Button animation: lift + shadow on hover, press on active */
+  .mh-btn {
+    border-radius: 999px;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgb(62 40 20 / .10);
+    transition: transform 180ms var(--ease-out), box-shadow 180ms ease,
+      background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+  .mh-btn-wa { box-shadow: 0 4px 14px rgb(17 104 61 / .28); }
+  .mh-btn:focus-visible, .mh-arrow-link:focus-visible, .mh-link:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px rgb(244 122 49 / .35);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mh-btn:hover, .mh-arrow-link:hover, .mh-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgb(62 40 20 / .16);
+    }
+    .mh-btn-wa:hover { box-shadow: 0 10px 24px rgb(17 104 61 / .34); }
+    .mh-arrow-link:hover .mh-arrow { transform: translateX(4px); }
+  }
+  .mh-btn:active, .mh-arrow-link:active, .mh-link:active {
+    transform: translateY(0) scale(.97);
+    box-shadow: 0 1px 3px rgb(62 40 20 / .14);
+  }
+  .mh-mobile-bar a, .mh-mobile-bar button { transition: background-color 160ms ease, transform 120ms ease; }
+  .mh-mobile-bar a:active, .mh-mobile-bar button:active { transform: scale(.98); }
+  .mh-motion-toggle { transition: transform 180ms var(--ease-out), background-color 160ms ease; }
+  .mh-motion-toggle:hover { transform: scale(1.08); }
+  .mh-motion-toggle:active { transform: scale(.94); }
+
+  /* Hero polish */
+  .mh-welcome {
+    background:
+      radial-gradient(38rem 20rem at 88% -6rem, rgb(244 122 49 / .14), transparent 65%),
+      radial-gradient(30rem 16rem at -8rem 110%, rgb(244 122 49 / .09), transparent 60%);
+  }
+  .mh-airport-art {
+    box-shadow: 0 18px 44px rgb(62 40 20 / .18);
+    border: 1px solid rgb(222 213 199 / .8);
+  }
+  .mh-welcome .mh-h1 strong {
+    position: relative;
+    background: linear-gradient(transparent 68%, rgb(244 122 49 / .38) 68%);
+    border-radius: 2px;
+    padding-inline: .04em;
+  }
+  .mh-hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: 1.125rem;
+    list-style: none;
+    padding: 0;
+  }
+  .mh-hero-chips li {
+    display: inline-flex;
+    align-items: center;
+    gap: .4375rem;
+    min-height: 2.25rem;
+    padding: .375rem .8125rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    background: rgb(255 255 255 / .72);
+    font-size: .875rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    color: var(--color-ink);
+  }
+  .mh-hero-chips li::before {
+    content: "";
+    width: .5rem; height: .5rem;
+    border-radius: 999px;
+    background: var(--color-brand);
+    flex-shrink: 0;
+  }
+  .mh-hero-ctas > a { flex: 1 1 10rem; }
+  @media (min-width: 64rem) { .mh-hero-ctas > a { flex: 0 1 auto; } }
+
+  /* Fare strip as tappable cards */
+  .mh-quick-fares { border-block: 0; display: grid; gap: .75rem; }
+  .mh-quick-fares li + li { border-top: 0; }
+  .mh-quick-fares li { padding-inline: 0; }
+  .mh-home-fare-link {
+    min-height: 4rem;
+    padding: .875rem 1.125rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 2px 8px rgb(62 40 20 / .06);
+    transition: transform 200ms var(--ease-out), box-shadow 200ms ease,
+      border-color 180ms ease, color 160ms ease;
+  }
+  .mh-home-fare-link:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mh-home-fare-link:hover {
+      transform: translateY(-3px);
+      border-color: #e8b98d;
+      box-shadow: 0 12px 26px rgb(62 40 20 / .14);
+    }
+    .mh-home-fare-link:hover .mh-arrow { transform: translateX(4px); }
+  }
+  .mh-home-fare-link:active { transform: translateY(0) scale(.99); }
+  @media (min-width: 64rem) {
+    .mh-quick-fares { grid-template-columns: 1fr 1.15fr 1fr; padding-block: 0; }
+    .mh-quick-fares li + li { border-left: 0; }
+    .mh-quick-fares .mh-home-fare-link { min-height: 4.25rem; padding: .875rem 1.25rem; }
+  }
+
+  /* Scroll reveal (JS sets pending; no-JS/reduced-motion stays visible) */
+  [data-reveal="pending"] .mh-kicker,
+  [data-reveal="pending"] .mh-h2,
+  [data-reveal="pending"] .mh-lead { opacity: 0; transform: translateY(16px); }
+  [data-reveal="in"] .mh-kicker,
+  [data-reveal="in"] .mh-h2,
+  [data-reveal="in"] .mh-lead {
+    opacity: 1; transform: none;
+    transition: opacity 560ms var(--ease-out), transform 560ms var(--ease-out);
+  }
+  [data-reveal="in"] .mh-h2 { transition-delay: 70ms; }
+  [data-reveal="in"] .mh-lead { transition-delay: 140ms; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mh-hero-in { animation: mh-hero-in 680ms var(--ease-out) backwards; }
+  .mh-welcome .mh-h1 span { animation-duration: 720ms; }
+  .mh-welcome .mh-h1 span + span { animation-delay: 130ms; }
+  .mh-airport-art { animation: mh-hero-in 820ms var(--ease-out) 180ms backwards; }
+}
+@keyframes mh-hero-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mh-hero-in, .mh-airport-art { animation: none !important; }
+  .mh-btn:hover, .mh-arrow-link:hover, .mh-link:hover,
+  .mh-home-fare-link:hover, .mh-motion-toggle:hover { transform: none !important; }
+  [data-reveal] .mh-kicker, [data-reveal] .mh-h2, [data-reveal] .mh-lead {
+    opacity: 1 !important; transform: none !important; transition: none !important;
+  }
+}
+@media (max-width: 30rem) {
+  .mh-hero-ctas > a { flex: 1 1 0; padding-inline: .625rem; font-size: .875rem; white-space: nowrap; }
+  .mh-hero-ctas > a svg { width: 16px; height: 16px; }
+}

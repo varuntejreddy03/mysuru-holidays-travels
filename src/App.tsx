@@ -13,7 +13,6 @@ import {
   NotFoundPage,
   PackagePage,
   PackagesPage,
-  PhotoCreditsPage,
 } from './pages';
 
 export interface RouteMeta {
@@ -100,12 +99,6 @@ export const routes: RouteMeta[] = [
       'Are toll and parking included? What is driver bata? Do packages run Bangalore to Bangalore? How booking on WhatsApp works, and airport cab prices.',
     breadcrumb: [{ href: '/faq', label: 'FAQ' }],
   },
-  {
-    path: '/photo-credits',
-    title: base('Photo Credits'),
-    description: 'Freely licensed Wikimedia Commons destination photos used on this site, with links to each file page.',
-    breadcrumb: [{ href: '/photo-credits', label: 'Photo credits' }],
-  },
 ];
 
 export function canonicalFor(path: string): string {
@@ -132,8 +125,6 @@ function pageFor(path: string): ReactNode {
       return <ContactPage />;
     case '/faq':
       return <FaqPage />;
-    case '/photo-credits':
-      return <PhotoCreditsPage />;
     default: {
       const pkg = packages.find((p) => `/packages/${p.slug}` === path);
       return pkg ? <PackagePage pkg={pkg} /> : <NotFoundPage />;

@@ -352,7 +352,6 @@ const FOOTER_LINKS = [
   { href: '/faq', label: 'Questions and answers' },
   { href: '/about', label: 'About us' },
   { href: '/contact', label: 'Contact and enquiry form' },
-  { href: '/photo-credits', label: 'Photo credits' },
 ];
 
 export function Footer() {
@@ -551,7 +550,7 @@ export function PageHero({
             <img src={photo.src} alt={photo.alt} className="aspect-[16/9] w-full" loading="eager" />
           </div>
           <figcaption className="mt-2 text-[13px] leading-5 text-body">
-            {photo.caption}. Photo: Wikimedia Commons, see photo credits.
+            {photo.caption}.
           </figcaption>
         </figure>
       )}
@@ -574,8 +573,28 @@ export function Section({
   children: ReactNode;
   className?: string;
 }) {
+  const ref = useRef<HTMLElement>(null);
+  const [reveal, setReveal] = useState<'static' | 'pending' | 'in'>('static');
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setReveal('pending');
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setReveal('in');
+          io.disconnect();
+        }
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -6% 0px' },
+    );
+    io.observe(el);
+    const fallback = window.setTimeout(() => setReveal('in'), 1600);
+    return () => { io.disconnect(); window.clearTimeout(fallback); };
+  }, []);
   return (
-    <section id={id} className={`mh-container mh-section ${className}`}>
+    <section ref={ref} id={id} data-reveal={reveal === 'static' ? undefined : reveal} className={`mh-container mh-section ${className}`}>
       {kicker && <p className="mh-kicker">{kicker}</p>}
       <h2 className={`mh-h2 max-w-3xl ${kicker ? 'mt-2.5' : ''}`}>{title}</h2>
       {intro && <p className="mh-lead mt-3">{intro}</p>}

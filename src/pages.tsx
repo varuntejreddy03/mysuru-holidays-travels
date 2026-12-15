@@ -91,13 +91,7 @@ function PhotoFigure({
           fetchPriority={eager ? 'high' : undefined}
         />
       </div>
-      <figcaption className="mt-2 text-[13px] leading-5 text-body">
-        {photo.caption}. Photo: Wikimedia Commons,{' '}
-        <a href="/photo-credits" className="-my-[13px] inline-block px-1 py-[13px] font-semibold text-brand-dark underline underline-offset-2">
-          see photo credits
-        </a>
-        .
-      </figcaption>
+      <figcaption className="mt-2 text-[13px] leading-5 text-body">{photo.caption}.</figcaption>
     </figure>
   );
 }
@@ -416,15 +410,20 @@ export function HomePage() {
         <div className="mh-container">
           <div className="mh-intro">
             <div>
-              <p className="mh-kicker">Bangalore &amp; Mysore cab services</p>
+              <p className="mh-kicker mh-hero-in" style={{ animationDelay: '40ms' }}>Bangalore &amp; Mysore cab services</p>
               <h1 className="mh-h1">
                 <span>Bangalore airport</span>{' '}
                 <span>cabs from <strong>{inr(airportFrom)}</strong></span>
               </h1>
-              <p className="mh-lead">
+              <p className="mh-lead mh-hero-in" style={{ animationDelay: '260ms' }}>
                 Airport pickups and drops in Bangalore. Local cabs and outstation trips from Bangalore and Mysore.
               </p>
-              <div className="mt-6 hidden flex-wrap gap-3 lg:flex">
+              <ul className="mh-hero-chips mh-hero-in" style={{ animationDelay: '340ms' }} aria-label="Services">
+                <li>Airport pickup &amp; drop</li>
+                <li>Bangalore &amp; Mysore</li>
+                <li>Per-vehicle fares</li>
+              </ul>
+              <div className="mh-hero-ctas mh-hero-in mt-6 flex flex-wrap gap-3" style={{ animationDelay: '430ms' }}>
                 <WaButton message={AIRPORT_MESSAGE} label="Enquire on WhatsApp" />
                 <CallButton />
               </div>
@@ -432,8 +431,8 @@ export function HomePage() {
             <AirportScene />
           </div>
           <ul className="mh-quick-fares" aria-label="Starting fares">
-            {fareSummary.map((fare) => (
-              <li key={fare.href}>
+            {fareSummary.map((fare, i) => (
+              <li key={fare.href} className="mh-hero-in" style={{ animationDelay: `${520 + i * 110}ms` }}>
                 <a href={fare.href} className="mh-home-fare-link">
                   <span className="mh-home-fare-label">
                     <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -575,11 +574,10 @@ export function HomePage() {
           </div>
           <p className="mt-8 max-w-[62ch]">
             Pondicherry, Tirupati, Rameshwaram, Badami, Gokarna, Ooty and other destinations are
-            priced on enquiry.{' '}
-            <a href="/destinations" className="mh-link">
-              See more destinations
-            </a>
-            .
+            priced on enquiry.
+          </p>
+          <p className="mt-4">
+            <ArrowLink href="/destinations">See more destinations</ArrowLink>
           </p>
         </Section>
       </div>
@@ -1052,9 +1050,6 @@ export function DestinationsPage() {
               <div className="flex flex-1 flex-col p-5">
                 <h3 className="mh-card-title">{d.name}</h3>
                 <p className="mh-support mt-1.5">{d.line}</p>
-                <p className="mt-1 text-[13px] leading-5 text-body">
-                  Photo: {d.photo.caption}, Wikimedia Commons.
-                </p>
                 <div className="mt-auto pt-4">
                   <WaButton
                     message={enquire(`a cab trip to ${d.name} from Bangalore or Mysore`)}
@@ -1273,50 +1268,6 @@ export function FaqPage() {
             <CallButton />
           </span>
         </div>
-      </section>
-    </>
-  );
-}
-
-/* ---------------- Photo credits ---------------- */
-
-export function PhotoCreditsPage() {
-  const all = Object.values(photos);
-  return (
-    <>
-      <Breadcrumbs trail={[{ href: '/photo-credits', label: 'Photo credits' }]} />
-      <PageIntro
-        title="Photo credits"
-        intro="Destination photos on this site are freely licensed images from Wikimedia Commons. Each link below opens the Commons file page for that photo, where its author and licence are recorded. The Mysuru Holidays logo belongs to the business."
-      />
-      <section className="mh-container max-w-3xl pb-12 lg:pb-16">
-        <h2 className="sr-only">Photos used on this site</h2>
-        <ul className="divide-y divide-line border-y border-line">
-          {all.map((p) => (
-            <li key={p.src} className="flex items-center gap-4 py-3">
-              <TravelImage
-                src={p.src}
-                alt={p.alt}
-                width={128}
-                height={96}
-                className="h-12 w-16 shrink-0 rounded-md object-cover"
-                loading="lazy"
-              />
-              <div className="text-sm leading-5">
-                <span className="font-semibold text-ink">{p.caption}</span>
-                <br />
-                <a
-                  href={p.filePage}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mh-link inline-flex min-h-11 items-center"
-                >
-                  View {p.caption} source, author and licence on Wikimedia Commons
-                </a>
-              </div>
-            </li>
-          ))}
-        </ul>
       </section>
     </>
   );
