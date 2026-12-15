@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode, type ComponentProps } from 'react';
 import {
   BUSINESS,
   PHONE_DISPLAY,
@@ -36,6 +36,33 @@ const AIRPORT_MESSAGE = `Hello ${BUSINESS}, I would like to enquire about a Bang
 
 /* ---------------- Shared pieces ---------------- */
 
+// A remote photo may have failed before React hydrated the static markup.
+function TravelImage(props: ComponentProps<'img'>) {
+  const image = useRef<HTMLImageElement>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const el = image.current;
+    if (el?.complete && !el.naturalWidth) setFailed(true);
+  }, []);
+  if (!failed) return <img {...props} ref={image} onError={() => setFailed(true)} />;
+
+  return (
+    <svg className={`mh-landscape ${props.className ?? ''}`} aria-hidden="true"
+      viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice">
+      <rect width="480" height="300" fill="#f5e4c7" />
+      <circle cx="319" cy="121" r="52" fill="#f47a31" />
+      <path fill="#d69967" d="M0 135Q60 95 158 161T342 160T480 141V300H0Z" />
+      <path fill="#966040" d="M0 185Q128 221 226 167T480 184V300H0Z" />
+      <path fill="#486451" d="M0 173Q64 145 189 209T480 192V300H0Z" />
+      <path fill="#203e34" d="M0 235Q95 262 256 215T480 228V300H0Z" />
+      <path fill="#f5e4c7" d="M124 300Q151 256 249 240T238 201Q383 228 258 250T209 300Z" />
+      <path className="mh-flight" fill="none" stroke="#8a3608" strokeWidth="1.5"
+        strokeDasharray="5 5" d="M65 103Q139 31 172 81C210 140 90 89 220 59" />
+      <path transform="translate(219 40) rotate(22 12 12)" fill="#8a3608" d={fareIcons.flight} />
+    </svg>
+  );
+}
+
 function PhotoFigure({
   photo,
   className = '',
@@ -54,7 +81,7 @@ function PhotoFigure({
   return (
     <figure className={className}>
       <div className="mh-hero-media">
-        <img
+        <TravelImage
           src={photo.src}
           alt={photo.alt}
           width={width}
@@ -302,11 +329,13 @@ function PackageCard({ pkg }: { pkg: PackageInfo }) {
   return (
     <article className="mh-package-card">
       <div className="mh-package-card__media">
-        <img src={pkg.photo.src} alt="" width={960} height={540} loading="lazy" />
+        <TravelImage src={pkg.photo.src} alt="" width={960} height={540} loading="lazy" />
       </div>
       <p className="mh-package-card__body-pad mh-route-detail pt-4">{pkg.duration}</p>
       <div className="mh-package-card__body-pad pt-1.5">
-        <h3 className="mh-card-title">{pkg.heading}</h3>
+        <h3 className="mh-card-title">
+          <a href={`/packages/${pkg.slug}`}>{pkg.heading}</a>
+        </h3>
         {pkg.subtitle && <p className="mh-route-detail mt-1">{pkg.subtitle}</p>}
       </div>
       <div className="mh-package-card__body-pad pt-3">
@@ -337,6 +366,35 @@ function PackageCard({ pkg }: { pkg: PackageInfo }) {
 
 /* ---------------- Home ---------------- */
 
+const fareIcons = {
+  flight: 'M3 18l6-7-6-4 2-2 8 2 5-5a2 2 0 0 1 3 3l-5 5 2 8-2 2-4-6-6 6-3-2Z',
+  local: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l4 2',
+  trip: 'M5 18h11a4 4 0 1 0 0-8H8a3 3 0 1 1 0-6h8M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM20 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
+};
+
+function AirportScene() {
+  const [paused, setPaused] = useState(false);
+  return (
+    <div className="mh-airport-art" data-paused={paused}>
+      <img
+        className="mh-terminal"
+        src="/airport.webp"
+        srcSet="/airport-small.webp 768w, /airport.webp 1536w"
+        sizes="(min-width: 1208px) 572px, (min-width: 1024px) 49vw, (min-width: 768px) calc(100vw - 3rem), calc(100vw - 2rem)"
+        alt="AI-generated scene of a taxi approaching Bangalore airport at sunrise"
+        width={1536} height={1024} fetchPriority="high"
+      />
+      <img className="mh-airliner" src="/airliner.webp" alt="" width={400} height={133} />
+      <button type="button" className="mh-motion-toggle" onClick={() => setPaused(!paused)}
+        aria-label={paused ? 'Play airport animation' : 'Pause airport animation'}>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+          <path d={paused ? 'M5 3L17 10L5 17Z' : 'M5 3h3v14H5zM12 3h3v14h-3z'} />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
 export function HomePage() {
   const mysore = packages.find((p) => p.slug === 'one-day-mysore') ?? packages[0];
   const nandi = packages.find((p) => p.slug === 'nandi-hills-isha') ?? packages[4];
@@ -347,43 +405,52 @@ export function HomePage() {
   const localFrom = localSlabs[0].rows[0].price;
 
   const fareSummary = [
-    { label: 'Airport Sedan', price: airportFrom, href: '/airport-cabs' },
-    { label: 'Local cab · 4 hrs / 40 km', price: localFrom, href: '/local-packages' },
-    { label: 'One-day Mysore trip', price: mysore.fromPrice ?? 6000, href: '/packages/one-day-mysore' },
+    { icon: fareIcons.flight, label: 'Airport Sedan', price: airportFrom, href: '/airport-cabs' },
+    { icon: fareIcons.local, label: 'Local cab · 4 hrs / 40 km', price: localFrom, href: '/local-packages' },
+    { icon: fareIcons.trip, label: 'One-day Mysore trip', price: mysore.fromPrice ?? 6000, href: '/packages/one-day-mysore' },
   ];
 
   return (
     <>
-      {/* Price-first hero: H1, fare list, then photography. */}
-      <section className="border-b border-line">
-        <div className="mh-container grid items-start gap-6 pb-8 pt-6 lg:grid-cols-2 lg:gap-10 lg:py-12">
-          <div>
-            <p className="mh-kicker">Bangalore &amp; Mysore cab services</p>
-            <h1 className="mh-h1 mt-2">Bangalore airport cabs from {inr(airportFrom)}</h1>
-            <p className="mh-lead mt-3">
-              Book an airport pickup or drop, hire a cab for local travel, or plan an outstation
-              trip from Bangalore or Mysore.
-            </p>
-            <div className="mt-6 hidden flex-wrap gap-3 lg:flex">
-              <WaButton message={AIRPORT_MESSAGE} label="Enquire on WhatsApp" />
-              <CallButton />
+      <section className="mh-welcome border-b border-line">
+        <div className="mh-container">
+          <div className="mh-intro">
+            <div>
+              <p className="mh-kicker">Bangalore &amp; Mysore cab services</p>
+              <h1 className="mh-h1">
+                <span>Bangalore airport</span>{' '}
+                <span>cabs from <strong>{inr(airportFrom)}</strong></span>
+              </h1>
+              <p className="mh-lead">
+                Airport pickups and drops in Bangalore. Local cabs and outstation trips from Bangalore and Mysore.
+              </p>
+              <div className="mt-6 hidden flex-wrap gap-3 lg:flex">
+                <WaButton message={AIRPORT_MESSAGE} label="Enquire on WhatsApp" />
+                <CallButton />
+              </div>
             </div>
-            <ul className="mt-5 border-t border-line lg:mt-7">
-              {fareSummary.map((fare) => (
-                <li key={fare.href} className="border-b border-line">
-                  <a href={fare.href} className="mh-home-fare-link">
-                    <span className="mh-home-fare-label">{fare.label}</span>
-                    <span className="flex items-center gap-2 whitespace-nowrap">
-                      <span className="mh-fare-from">From</span>
-                      <span className="mh-fare-amount mh-fare-amount-sm">{inr(fare.price)}</span>
-                      <ArrowIcon />
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <AirportScene />
           </div>
-          <PhotoFigure photo={photos.airport} eager aspect="aspect-[16/10]" width={1280} height={800} />
+          <ul className="mh-quick-fares" aria-label="Starting fares">
+            {fareSummary.map((fare) => (
+              <li key={fare.href}>
+                <a href={fare.href} className="mh-home-fare-link">
+                  <span className="mh-home-fare-label">
+                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" strokeLinecap="round">
+                      <path d={fare.icon} />
+                    </svg>
+                    {fare.label}
+                  </span>
+                  <span className="flex items-center gap-2 whitespace-nowrap">
+                    <span className="mh-fare-from">From</span>
+                    <span className="mh-fare-amount mh-fare-amount-sm">{inr(fare.price)}</span>
+                    <ArrowIcon />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -670,7 +737,11 @@ export function LocalPage() {
 
 /* ---------------- Packages index + detail ---------------- */
 
+const lengths = ['All trips', 'Day trips', 'Multi-day'] as const;
+
 export function PackagesPage() {
+  const [length, setLength] = useState<(typeof lengths)[number]>('All trips');
+  const visible = packages.filter((pkg) => length === 'All trips' || pkg.tripLength === length);
   return (
     <>
       <Breadcrumbs trail={[{ href: '/packages', label: 'Packages' }]} />
@@ -681,8 +752,15 @@ export function PackagesPage() {
       />
       <section className="mh-container pb-12 lg:pb-16">
         <h2 className="sr-only">All tour packages</h2>
+        <div className="mh-trip-filter" role="group" aria-label="Filter by trip length">
+          {lengths.map((item) => (
+            <button type="button" key={item} aria-pressed={length === item}
+              onClick={() => setLength(item)}>{item}</button>
+          ))}
+          <span className="sr-only" role="status">{visible.length} trips shown</span>
+        </div>
         <div className="mh-package-grid">
-          {packages.map((pkg) => (
+          {visible.map((pkg) => (
             <PackageCard key={pkg.slug} pkg={pkg} />
           ))}
         </div>
@@ -970,7 +1048,7 @@ export function DestinationsPage() {
         <div className="mh-package-grid mh-destination-grid">
           {destinations.map((d) => (
             <article key={d.name} className="mh-destination-card">
-              <img src={d.photo.src} alt={d.photo.alt} width={960} height={540} loading="lazy" />
+              <TravelImage src={d.photo.src} alt={d.photo.alt} width={960} height={540} loading="lazy" />
               <div className="flex flex-1 flex-col p-5">
                 <h3 className="mh-card-title">{d.name}</h3>
                 <p className="mh-support mt-1.5">{d.line}</p>
@@ -1216,7 +1294,7 @@ export function PhotoCreditsPage() {
         <ul className="divide-y divide-line border-y border-line">
           {all.map((p) => (
             <li key={p.src} className="flex items-center gap-4 py-3">
-              <img
+              <TravelImage
                 src={p.src}
                 alt={p.alt}
                 width={128}
