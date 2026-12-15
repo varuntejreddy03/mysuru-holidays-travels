@@ -396,6 +396,20 @@ function PackageCard({ pkg }: { pkg: PackageInfo }) {
         )}
       </div>
       <p className="mh-package-card__body-pad mh-support pt-1.5">{pkg.charges}</p>
+      {(pkg.cardPlaces ?? pkg.places) && (
+        <div className="mh-package-card__body-pad pt-3">
+          <p className="mh-places-covered-label">Places covered</p>
+          <ul className="mh-place-chips">
+            {(pkg.cardPlaces ?? pkg.places ?? []).slice(0, 5).map((place) => (
+              <li key={place} className="mh-place-chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+                {place.split(',')[0]}
+              </li>
+            ))}
+            {(pkg.places?.length ?? 0) > 5 && <li className="mh-place-chip mh-place-chip--more">+{(pkg.places?.length ?? 0) - 5} more</li>}
+          </ul>
+        </div>
+      )}
       <div className="mh-package-card__body-pad mt-auto flex flex-col items-stretch gap-2 self-end pb-6 pt-4">
         <ArrowLink
           href={`/packages/${pkg.slug}`}
@@ -788,6 +802,7 @@ function ReelCard({ reel }: { reel: Reel }) {
         ) : (
           <span className="mh-reel-gradient" aria-hidden="true" />
         )}
+        <span className="mh-reel-poster-label">{reel.label}</span>
         <span className="mh-reel-play" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
         </span>
@@ -1205,6 +1220,10 @@ export function PackagePage({ pkg }: { pkg: PackageInfo }) {
       {keyPlaces && (
         <Section title="Places covered">
           <PlacesList places={keyPlaces} columns />
+          <p className="mh-support mt-4 max-w-[62ch]">
+            Places covered depend on the number of days and time available. The final list for
+            your trip is confirmed on WhatsApp before you travel.
+          </p>
         </Section>
       )}
 

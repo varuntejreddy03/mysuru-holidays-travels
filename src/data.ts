@@ -295,6 +295,7 @@ export interface PackageInfo {
   fromPrice?: number;
   priceNote: string;
   places?: string[];
+  cardPlaces?: string[];
   priceRows?: { vehicle: string; options: { label: string; price: number }[] }[];
   note: string;
 }
@@ -385,6 +386,7 @@ export const packages: PackageInfo[] = [
       'Day 3, option A: Bhadra Tiger Reserve safari from Muthodi Gate at 6:30 AM, Kemmanagundi Z Point, Kallathigiri Falls, Amriteshwara Temple at Amruthapura, return to Bengaluru',
       'Day 3, option B: Kemmanagundi Z Point, Hebbe Falls by local jeep, Kallathigiri Falls, Amriteshwara Temple at Amruthapura, return to Bengaluru',
     ],
+    cardPlaces: ['Mullayanagiri Peak', 'Baba Budangiri', 'Manikyadhara Falls', 'Coffee plantation', 'Hirekolale Lake'],
     priceRows: [
       { vehicle: 'Sedan', options: [{ label: '2 days', price: 8000 }, { label: '3 days', price: 12000 }] },
       { vehicle: 'Maruti Ertiga', options: [{ label: '2 days', price: 10600 }, { label: '3 days', price: 15900 }] },
@@ -406,12 +408,56 @@ export const packages: PackageInfo[] = [
     photo: photos.goa,
     fromPrice: 19500,
     priceNote: 'Toll and parking are separate from the fare.',
+    places: [
+      'Baga Beach',
+      'Calangute Beach',
+      'Candolim and Fort Aguada',
+      'Anjuna and Vagator',
+      'Chapora Fort',
+      'Basilica of Bom Jesus, Old Goa',
+      'Se Cathedral, Old Goa',
+      'Panjim and the Mandovi riverfront',
+      'Dudhsagar Falls (season permitting)',
+      'Palolem Beach, South Goa',
+    ],
+    cardPlaces: ['Baga Beach', 'Calangute', 'Fort Aguada', 'Old Goa churches', 'Dudhsagar Falls'],
     priceRows: [
       { vehicle: 'Sedan', options: [{ label: '3 days', price: 19500 }, { label: '5 days', price: 27500 }] },
       { vehicle: 'Maruti Ertiga', options: [{ label: '3 days', price: 25500 }, { label: '5 days', price: 33600 }] },
       { vehicle: 'Innova Crysta', options: [{ label: '3 days', price: 28500 }, { label: '5 days', price: 40000 }] },
     ],
     note: 'Tell us which part of Goa you are staying in and the places you want covered, and the route for each day is fixed on WhatsApp before you travel.',
+  },
+  {
+    slug: 'ooty',
+    name: 'Ooty cab packages from Bangalore',
+    heading: 'Ooty cab packages from Bangalore',
+    start: 'Bangalore',
+    summary:
+      'Two-day or three-day Ooty trip covering Doddabetta Peak, the Rose Garden, Ooty Lake, tea and coffee plantations and the Nilgiri toy train side, planned around your stay.',
+    charges: 'Tempo Traveller fare shown. Toll and parking are separate. Other vehicles on enquiry.',
+    duration: '2 or 3 days, Bangalore to Bangalore',
+    tripLength: 'Multi-day',
+    photo: photos.ooty,
+    fromPrice: 14400,
+    priceNote: 'Tempo Traveller fare shown. Toll and parking are separate. Other vehicles on enquiry.',
+    places: [
+      'Doddabetta Peak',
+      'Government Rose Garden',
+      'Ooty Lake and boathouse',
+      'Botanical Garden',
+      'Tea factory and tea/coffee plantation',
+      'Nilgiri Mountain Railway toy train (Ooty–Coonoor, tickets on enquiry)',
+      'Pykara Lake and Pykara Falls',
+      'Pine Forest and Wenlock Downs',
+      'Coonoor: Sims Park and Lamb\'s Rock (if days allow)',
+      'Ketti Valley viewpoint',
+    ],
+    cardPlaces: ['Doddabetta Peak', 'Rose Garden', 'Ooty Lake', 'Toy Train', 'Tea plantation'],
+    priceRows: [
+      { vehicle: 'Tempo Traveller', options: [{ label: '2 days', price: 14400 }, { label: '3 days', price: 22000 }] },
+    ],
+    note: 'Places covered depend on the number of days and time available; the final list is confirmed on WhatsApp before you travel. Toy train tickets are subject to availability.',
   },
   {
     slug: 'nandi-hills-isha',
@@ -477,7 +523,6 @@ export const destinations: Destination[] = [
   { name: 'Gokarna and Murudeshwara', photo: photos.gokarna, line: 'Round trip covering Gokarna beaches and Murudeshwara temple.' },
   { name: 'Lepakshi', photo: photos.lepakshi, line: 'Veerabhadra temple, the hanging pillar and the big Nandi.' },
   { name: 'Arunachala', photo: photos.arunachala, line: 'Arunachalesvara Temple at Tiruvannamalai.' },
-  { name: 'Ooty', photo: photos.ooty, line: 'Ooty Lake, gardens and the Nilgiri hills.' },
   { name: 'Shimoga', photo: photos.jogFalls, line: 'Jog Falls and the Shimoga side.' },
   { name: 'Dharmasthala and Kukke Subramanya', photo: photos.dharmasthala, line: 'Both temple towns in one trip.' },
 ];
@@ -563,37 +608,20 @@ export const faqs = [
 ];
 
 /* Instagram reels shared by the client in chat (tracking params stripped).
-   Labels only where the chat clearly tied the reel to a place. */
+   Only place-labelled poster reels are shown — one city/place name per poster.
+   To add a new place video: add one entry with its place label (and photo key). */
 export interface Reel { url: string; label: string; photo?: keyof typeof photos }
 export const reels: Reel[] = [
   { url: 'https://www.instagram.com/reel/DfW5Q49tcZn/', label: 'Bangalore city', photo: 'bangalore' },
   { url: 'https://www.instagram.com/reel/DZrrB2Cyrql/', label: 'Coorg', photo: 'abbeyFalls' },
   { url: 'https://www.instagram.com/reel/DZb_cTUS6_-/', label: 'Chikmagalur', photo: 'mullayanagiri' },
-  { url: 'https://www.instagram.com/reel/DZSHaA_TLtE/', label: 'Trip reel' },
-  { url: 'https://www.instagram.com/p/Deqw09ns74A/', label: 'Trip post' },
-  { url: 'https://www.instagram.com/reel/DaeLwpwzPMf/', label: 'Trip reel' },
-  { url: 'https://www.instagram.com/reel/DYHos4QynfO/', label: 'Trip reel' },
-  { url: 'https://www.instagram.com/reel/DW6aO_ZDVxA/', label: 'Trip reel' },
-  { url: 'https://www.instagram.com/reel/C7EzQvCpj_u/', label: 'Trip reel' },
-  { url: 'https://www.instagram.com/reel/DaaKS4sIwGt/', label: 'Trip reel' },
-  { url: 'https://www.instagram.com/reel/DgNPFHKTAZL/', label: 'Trip reel' },
-  { url: 'https://www.instagram.com/p/DZUENG2zkpn/', label: 'Trip post' },
   { url: 'https://www.instagram.com/reel/DZusQbTp6u3/', label: 'Shimoga' },
-  { url: 'https://www.instagram.com/reel/DZwU-VzKBuc/', label: 'Trip reel' },
   { url: 'https://www.instagram.com/reel/Ddtf6PpJxhf/', label: 'Gokarna · Murudeshwara', photo: 'gokarna' },
   { url: 'https://www.instagram.com/reel/C7Ynd7LSlS8/', label: 'Karwar', photo: 'karwar' },
-  { url: 'https://www.instagram.com/reel/DZyhGWqToNY/', label: 'Trip reel' },
   { url: 'https://www.instagram.com/reel/DQe73QrDTY_/', label: 'Goa', photo: 'goa' },
   { url: 'https://www.instagram.com/reel/Dg2pYuvIjjy/', label: 'Goa', photo: 'goa' },
   { url: 'https://www.instagram.com/reel/Dfs-bVfvmZ7/', label: 'Tirupati', photo: 'tirupati' },
   { url: 'https://www.instagram.com/reel/DRZjl5oEoHt/', label: 'Kedarnath', photo: 'kedarnath' },
-  { url: 'https://www.instagram.com/reel/C2d3vtki3ry/', label: 'Trip reel' },
-  { url: 'https://www.instagram.com/reel/DSm0GjNgULe/', label: 'Trip reel' },
-  { url: 'https://www.instagram.com/reel/DgH-OpTTV7i/', label: 'Trip reel' },
   { url: 'https://www.instagram.com/reel/DfZdTk0NkSA/', label: 'Badami', photo: 'badami' },
-  { url: 'https://www.instagram.com/reel/DgfMfe8gQxy/', label: 'Trip reel' },
-  { url: 'https://www.instagram.com/reel/DZsMjDaocYB/', label: 'Trip reel' },
-  { url: 'https://www.instagram.com/reel/DdqwTIjzzLf/', label: 'Trip reel' },
-  { url: 'https://www.instagram.com/reel/De8468UC_D6/', label: 'Trip reel' },
   { url: 'https://www.instagram.com/reel/DTbwUQ1EmnS/', label: 'Mysore', photo: 'mysorePalace' },
 ];
