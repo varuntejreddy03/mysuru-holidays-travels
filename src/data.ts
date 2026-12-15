@@ -541,3 +541,39 @@ export const faqs = [
     a: 'A Sedan suits a couple or a small family. Families who want more room often take the Maruti Ertiga. The Innova Crysta suits hill roads and long days, and groups travelling together take the Tempo Traveller. Tell us your group size and we will confirm which vehicle fits.',
   },
 ];
+
+/* Instagram reels shared by the client in chat (tracking params stripped).
+   Labels only where the chat clearly tied the reel to a place. */
+export interface Reel { url: string; label: string; photo?: keyof typeof photos }
+export const reels: Reel[] = [
+  { url: 'https://www.instagram.com/reel/DfW5Q49tcZn/', label: 'Bangalore city', photo: 'bangalore' },
+  { url: 'https://www.instagram.com/reel/DZrrB2Cyrql/', label: 'Coorg', photo: 'abbeyFalls' },
+  { url: 'https://www.instagram.com/reel/DZb_cTUS6_-/', label: 'Chikmagalur', photo: 'mullayanagiri' },
+  { url: 'https://www.instagram.com/reel/DZSHaA_TLtE/', label: 'Trip reel' },
+  { url: 'https://www.instagram.com/p/Deqw09ns74A/', label: 'Trip post' },
+  { url: 'https://www.instagram.com/reel/DaeLwpwzPMf/', label: 'Trip reel' },
+  { url: 'https://www.instagram.com/reel/DYHos4QynfO/', label: 'Trip reel' },
+  { url: 'https://www.instagram.com/reel/DW6aO_ZDVxA/', label: 'Trip reel' },
+  { url: 'https://www.instagram.com/reel/C7EzQvCpj_u/', label: 'Trip reel' },
+  { url: 'https://www.instagram.com/reel/DaaKS4sIwGt/', label: 'Trip reel' },
+  { url: 'https://www.instagram.com/reel/DgNPFHKTAZL/', label: 'Trip reel' },
+  { url: 'https://www.instagram.com/p/DZUENG2zkpn/', label: 'Trip post' },
+  { url: 'https://www.instagram.com/reel/DZusQbTp6u3/', label: 'Shimoga' },
+  { url: 'https://www.instagram.com/reel/DZwU-VzKBuc/', label: 'Trip reel' },
+  { url: 'https://www.instagram.com/reel/Ddtf6PpJxhf/', label: 'Gokarna · Murudeshwara', photo: 'gokarna' },
+  { url: 'https://www.instagram.com/reel/C7Ynd7LSlS8/', label: 'Karwar', photo: 'karwar' },
+  { url: 'https://www.instagram.com/reel/DZyhGWqToNY/', label: 'Trip reel' },
+  { url: 'https://www.instagram.com/reel/DQe73QrDTY_/', label: 'Goa', photo: 'goa' },
+  { url: 'https://www.instagram.com/reel/Dg2pYuvIjjy/', label: 'Goa', photo: 'goa' },
+  { url: 'https://www.instagram.com/reel/Dfs-bVfvmZ7/', label: 'Tirupati', photo: 'tirupati' },
+  { url: 'https://www.instagram.com/reel/DRZjl5oEoHt/', label: 'Kedarnath', photo: 'kedarnath' },
+  { url: 'https://www.instagram.com/reel/C2d3vtki3ry/', label: 'Trip reel' },
+  { url: 'https://www.instagram.com/reel/DSm0GjNgULe/', label: 'Trip reel' },
+  { url: 'https://www.instagram.com/reel/DgH-OpTTV7i/', label: 'Trip reel' },
+  { url: 'https://www.instagram.com/reel/DfZdTk0NkSA/', label: 'Badami', photo: 'badami' },
+  { url: 'https://www.instagram.com/reel/DgfMfe8gQxy/', label: 'Trip reel' },
+  { url: 'https://www.instagram.com/reel/DZsMjDaocYB/', label: 'Trip reel' },
+  { url: 'https://www.instagram.com/reel/DdqwTIjzzLf/', label: 'Trip reel' },
+  { url: 'https://www.instagram.com/reel/De8468UC_D6/', label: 'Trip reel' },
+  { url: 'https://www.instagram.com/reel/DTbwUQ1EmnS/', label: 'Mysore', photo: 'mysorePalace' },
+];

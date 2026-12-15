@@ -1034,3 +1034,25 @@
   .mh-hero-ctas > a { flex: 1 1 0; padding-inline: .625rem; font-size: .875rem; white-space: nowrap; }
   .mh-hero-ctas > a svg { width: 16px; height: 16px; }
 }
+
+/* Instagram reel cards */
+.mh-reel-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+@media (min-width: 48rem) { .mh-reel-grid { grid-template-columns: repeat(4, 1fr); } }
+.mh-reel-card { display: flex; flex-direction: column; gap: .5rem; padding: .625rem; border: 1px solid var(--color-line); border-radius: 1rem; background: #fff; text-decoration: none; box-shadow: 0 1px 3px rgb(32 27 23 / .06); transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out); }
+.mh-reel-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgb(32 27 23 / .14); }
+.mh-reel-card:active { transform: scale(.98); }
+.mh-reel-card:focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
+.mh-reel-media { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: .75rem; background: #201b17; }
+.mh-reel-media img, .mh-reel-media svg.mh-landscape { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 400ms var(--ease-out); }
+.mh-reel-card:hover .mh-reel-media img { transform: scale(1.05); }
+.mh-reel-gradient { position: absolute; inset: 0; background: linear-gradient(160deg, #f47a31, #b3440c 55%, #201b17); }
+.mh-reel-play { position: absolute; inset: 0; margin: auto; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 999px; background: rgb(32 27 23 / .55); color: #fff; backdrop-filter: blur(2px); transition: transform 220ms var(--ease-out), background 220ms; }
+.mh-reel-play svg { width: 24px; height: 24px; margin-left: 3px; }
+.mh-reel-card:hover .mh-reel-play { transform: scale(1.1); background: var(--color-brand); }
+.mh-reel-label { font-family: var(--font-display, inherit); font-weight: 700; color: var(--color-ink); line-height: 1.25; }
+.mh-reel-btn { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem .75rem; border-radius: 999px; border: 1.5px solid var(--color-brand); color: var(--color-brand-dark, #a5410a); font-weight: 700; font-size: .8125rem; white-space: nowrap; transition: background 200ms, color 200ms; }
+.mh-reel-card:hover .mh-reel-btn { background: var(--color-brand); color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .mh-reel-card, .mh-reel-media img, .mh-reel-play { transition: none !important; }
+  .mh-reel-card:hover, .mh-reel-card:active, .mh-reel-card:hover .mh-reel-media img, .mh-reel-card:hover .mh-reel-play { transform: none !important; }
+}

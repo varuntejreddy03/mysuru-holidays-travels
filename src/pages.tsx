@@ -16,8 +16,10 @@ import {
   localSlabs,
   packages,
   photos,
+  reels,
   wa,
   type PackageInfo,
+  type Reel,
   type Photo,
 } from './data';
 import {
@@ -581,7 +583,69 @@ export function HomePage() {
           </p>
         </Section>
       </div>
+      {/* 7. Trip reels */}
+      <Section
+        kicker="Instagram"
+        title="Trip reels"
+        intro="See the places before you book — short reels from our Bangalore, Mysore, Coorg and Goa trips."
+      >
+        <div className="mh-reel-grid">
+          {reels.slice(0, 8).map((reel) => (
+            <ReelCard key={reel.url} reel={reel} />
+          ))}
+        </div>
+        <p className="mt-6">
+          <ArrowLink href="/reels">Watch all trip reels</ArrowLink>
+        </p>
+      </Section>
     </>
+  );
+}
+
+/* ---------------- Instagram reels ---------------- */
+
+function ReelCard({ reel }: { reel: Reel }) {
+  const photo = reel.photo ? photos[reel.photo] : undefined;
+  return (
+    <a
+      className="mh-reel-card"
+      href={reel.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Watch ${reel.label} on Instagram (opens in a new tab)`}
+    >
+      <span className="mh-reel-media">
+        {photo ? (
+          <TravelImage src={photo.src} alt="" loading="lazy" />
+        ) : (
+          <span className="mh-reel-gradient" aria-hidden="true" />
+        )}
+        <span className="mh-reel-play" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
+        </span>
+      </span>
+      <span className="mh-reel-label">{reel.label}</span>
+      <span className="mh-reel-btn">Watch on Instagram</span>
+    </a>
+  );
+}
+
+export function ReelsPage() {
+  return (
+    <Section
+      kicker="Instagram"
+      title="Trip reels"
+      intro="Short videos from the trips we run — Bangalore, Mysore, Coorg, Goa and more. Tap a card to watch on Instagram, then message us on WhatsApp for the fare for your date."
+    >
+      <div className="mh-reel-grid">
+        {reels.map((reel) => (
+          <ReelCard key={reel.url} reel={reel} />
+        ))}
+      </div>
+      <div className="mt-8">
+        <WaRow message={enquire('a trip like the ones in your reels')} />
+      </div>
+    </Section>
   );
 }
 

@@ -13,6 +13,7 @@ import {
   NotFoundPage,
   PackagePage,
   PackagesPage,
+  ReelsPage,
 } from './pages';
 
 export interface RouteMeta {
@@ -81,6 +82,13 @@ export const routes: RouteMeta[] = [
     breadcrumb: [{ href: '/fleet', label: 'Vehicles and hire' }],
   },
   {
+    path: '/reels',
+    title: base('Trip Reels on Instagram'),
+    description:
+      'Watch Instagram reels from Mysuru Holidays Travels trips: Bangalore, Mysore, Coorg, Chikmagalur, Goa, Gokarna, Karwar, Badami and more. Book the same trip on WhatsApp.',
+    breadcrumb: [{ href: '/reels', label: 'Trip reels' }],
+  },
+  {
     path: '/about',
     title: base('About: Cabs from Bangalore and Mysore'),
     description: `${BUSINESS} runs airport cabs, Bangalore and Mysore local packages and Bangalore-to-Bangalore tour packages for group, honeymoon, solo and family trips.`,
@@ -115,6 +123,8 @@ function pageFor(path: string): ReactNode {
       return <LocalPage />;
     case '/packages':
       return <PackagesPage />;
+    case '/reels':
+      return <ReelsPage />;
     case '/destinations':
       return <DestinationsPage />;
     case '/fleet':

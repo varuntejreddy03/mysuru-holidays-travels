@@ -349,6 +349,7 @@ const FOOTER_TRIPS = [
 ];
 
 const FOOTER_LINKS = [
+  { href: '/reels', label: 'Trip reels' },
   { href: '/faq', label: 'Questions and answers' },
   { href: '/about', label: 'About us' },
   { href: '/contact', label: 'Contact and enquiry form' },
