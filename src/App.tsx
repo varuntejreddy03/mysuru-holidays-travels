@@ -97,16 +97,9 @@ export const routes: RouteMeta[] = [
   },
   {
     path: '/contact',
-    title: base('Contact: Call or WhatsApp to Book'),
-    description: `Book a cab or package on call or WhatsApp at ${PHONE_DISPLAY}. The enquiry form writes your trip details into a WhatsApp message.`,
+    title: base('Contact and Payment: Call, WhatsApp or Pay by UPI'),
+    description: `Book a cab or package on call or WhatsApp at ${PHONE_DISPLAY}, or pay by UPI QR and send your UTR number on WhatsApp.`,
     breadcrumb: [{ href: '/contact', label: 'Contact' }],
-  },
-  {
-    path: '/payment',
-    title: base('Payment: Scan UPI QR and Send UTR on WhatsApp'),
-    description:
-      'Pay Mysuru Holidays Travels by scanning the PhonePe UPI QR code, then send your amount, name, trip and 12-character UTR number on WhatsApp.',
-    breadcrumb: [{ href: '/payment', label: 'Payment' }],
   },
   {
     path: '/faq',

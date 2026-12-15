@@ -190,7 +190,7 @@ const NAV = [
   { href: '/destinations', label: 'Destinations' },
   { href: '/fleet', label: 'Vehicles & hire' },
   { href: '/reels', label: 'Trip reels' },
-  { href: '/payment', label: 'Payment' },
+  { href: '/contact#payment', label: 'Payment' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
 ];
@@ -361,7 +361,7 @@ const FOOTER_TRIPS = [
 ];
 
 const FOOTER_LINKS = [
-  { href: '/payment', label: 'Payment' },
+  { href: '/contact#payment', label: 'Payment' },
   { href: '/reels', label: 'Trip reels' },
   { href: '/faq', label: 'Questions and answers' },
   { href: '/about', label: 'About us' },

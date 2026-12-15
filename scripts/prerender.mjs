@@ -33,6 +33,12 @@ for (const path of routePaths) {
   writePage(path, out);
 }
 writePage('/404', join(root, 'dist/404.html'));
+// /payment now lives on the unified contact page.
+mkdirSync(join(root, 'dist/payment'), { recursive: true });
+writeFileSync(
+  join(root, 'dist/payment/index.html'),
+  `<!doctype html><html lang="en"><head><meta charset="utf-8" /><title>Payment | Mysuru Holidays Travels</title><link rel="canonical" href="${siteUrl}/contact" /><meta http-equiv="refresh" content="0; url=/contact#payment" /></head><body><p>Payment has moved. <a href="/contact#payment">Go to Pay by UPI</a></p><script>location.replace('/contact#payment')</script></body></html>`,
+);
 
 const urls = routePaths
   .map((p) => `  <url><loc>${p === '/' ? siteUrl + '/' : siteUrl + p}</loc></url>`)

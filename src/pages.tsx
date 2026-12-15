@@ -708,8 +708,8 @@ export function HomePage() {
       </Section>
       {/* 8. Payment */}
       <Section
-        kicker="UPI payment"
-        title="Pay by UPI QR"
+        kicker="Payment"
+        title="Pay by UPI"
         intro="Already agreed your fare on WhatsApp? Scan the PhonePe QR, pay, then send us the UTR number so we can match your payment."
       >
         <div className="grid items-center gap-8 rounded-[24px] border border-line bg-white p-6 shadow-[0_10px_30px_rgb(32_27_23/0.08)] sm:p-8 md:grid-cols-[240px_1fr] lg:gap-12">
@@ -741,7 +741,7 @@ export function HomePage() {
               ))}
             </ol>
             <div className="mt-6 flex flex-wrap gap-3">
-              <ArrowLink href="/payment">Pay / enter UTR</ArrowLink>
+              <ArrowLink href="/contact#payment">Pay / enter UTR</ArrowLink>
               <WaButton
                 message={`Hello ${BUSINESS}, I have made a payment. My amount, name, trip and UTR number are:`}
                 label="Send UTR on WhatsApp"
@@ -1174,7 +1174,7 @@ export function PackagePage({ pkg }: { pkg: PackageInfo }) {
                 />
               </span>
               {pkg.priceRows && <ArrowLink href="#vehicle-fares">Compare vehicle fares</ArrowLink>}
-              <ArrowLink href="/payment">Payment</ArrowLink>
+              <ArrowLink href="/contact#payment">Pay by UPI</ArrowLink>
             </div>
           </div>
           <PhotoFigure photo={pkg.photo} aspect="aspect-[16/9]" width={1536} height={1024} eager />
@@ -1606,6 +1606,7 @@ export function ContactPage() {
   const [fallbackUrl, setFallbackUrl] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
 
+
   const isTourPackage = tripType === 'Tour package';
   const isLocal = tripType === 'Local cab package in Bangalore or Mysore';
   const showDestination = tripType !== '' && !isLocal && !isTourPackage;
@@ -1739,10 +1740,14 @@ export function ContactPage() {
     <>
       <Breadcrumbs trail={[{ href: '/contact', label: 'Contact' }]} />
       <PageIntro
-        title="Enquire about your trip"
-        intro="Fill in your trip details below. WhatsApp will open with your message ready to review and send."
+        title="Contact and payment"
+        intro="Enquire about your trip, or pay by UPI and send your UTR — both on this page, both through WhatsApp."
       />
-      <section className="mh-container grid items-start gap-10 pb-14 lg:grid-cols-5 lg:pb-16">
+      <div className="mh-container flex flex-wrap gap-3 pb-8">
+        <ArrowLink href="#enquire">Enquire about a trip</ArrowLink>
+        <ArrowLink href="#payment">Pay by UPI</ArrowLink>
+      </div>
+      <section id="enquire" className="mh-container grid scroll-mt-28 items-start gap-10 pb-14 lg:grid-cols-5 lg:pb-16">
         <form
           ref={formRef}
           className="rounded-lg border border-line bg-white p-5 sm:p-6 lg:col-span-3"
@@ -1974,7 +1979,7 @@ export function ContactPage() {
                 message={`Hello ${BUSINESS}, I would like to enquire about a cab.`}
                 label="Enquire on WhatsApp"
               />
-              <ArrowLink href="/payment">Payment</ArrowLink>
+              <ArrowLink href="/contact#payment">Pay by UPI</ArrowLink>
             </div>
           </div>
           <Note className="lg:mt-6">
@@ -1984,13 +1989,14 @@ export function ContactPage() {
           </Note>
         </div>
       </section>
+      <PaymentSection />
     </>
   );
 }
 
 /* ---------------- Payment (UPI QR + UTR on WhatsApp) ---------------- */
 
-export function PaymentPage() {
+function PaymentSection() {
   const [amount, setAmount] = useState('');
   const [name, setName] = useState('');
   const [trip, setTrip] = useState('');
@@ -2027,12 +2033,15 @@ export function PaymentPage() {
   };
 
   return (
-    <>
-      <PageIntro
-        title="Pay by UPI QR"
-        intro="Scan the QR code with PhonePe or any UPI app, pay the amount agreed on WhatsApp, then send us the payment details below."
-      />
-      <section className="mh-container grid gap-10 pb-14 lg:grid-cols-2 lg:gap-14">
+    <section id="payment" className="mh-container scroll-mt-28 pb-14 lg:pb-16">
+      <div className="rounded-[24px] border border-line bg-white p-6 shadow-[0_10px_30px_rgb(32_27_23/0.08)] sm:p-8">
+        <p className="mh-kicker">Payment</p>
+        <h2 className="mh-h2 mt-2">Pay by UPI</h2>
+        <p className="mh-support mt-3 max-w-[62ch]">
+          Scan the QR code with PhonePe or any UPI app, pay the amount agreed on WhatsApp, then
+          send us the payment details below.
+        </p>
+      <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-14">
         <div>
           <ol className="list-decimal space-y-2 pl-5">
             <li>Scan the QR code and check the payee name shows <strong>SUNIL M K</strong>.</li>
@@ -2103,7 +2112,22 @@ export function PaymentPage() {
             sent until you press send in WhatsApp.
           </p>
         </form>
-      </section>
-    </>
+      </div>
+      </div>
+    </section>
+  );
+}
+
+export function PaymentPage() {
+  useEffect(() => {
+    window.location.replace('/contact#payment');
+  }, []);
+  return (
+    <section className="mh-container pb-14">
+      <p className="mh-support">
+        Payment has moved to our contact page.{' '}
+        <a href="/contact#payment" className="mh-link">Go to Pay by UPI</a>
+      </p>
+    </section>
   );
 }
