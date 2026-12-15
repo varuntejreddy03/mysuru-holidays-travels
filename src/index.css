@@ -1,30 +1,303 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+   Mysuru Holidays Travels — design tokens
+   Fraunces (display) + Public Sans (body) on warm paper. Orange #F47A31 is
+   decorative / large-scale only (2.7:1 on white); small text, prices and
+   button fills use the darker oranges below, which pass WCAG AA:
+     brand-dark   #B34A12 — 5.4:1 on white, 5.0:1 on paper
+     brand-darker #9A3E0E — 6.8:1 on white, 6.4:1 on paper (kickers, hover)
+     wa           #0F7A3E — white text 5.4:1;  wa-dark #0E6E38 — 6.4:1
+     palace       #57534E — 7.6:1 on white, 7.1:1 on paper (secondary text)
+   Existing token names (brand, brand-dark, ink, paper, paper-deep, palace,
+   line, wa) are kept so pages.tsx classes keep working unchanged.
+--------------------------------------------------------------------------- */
 @theme {
   --color-brand: #f47a31;
-  --color-brand-dark: #c85a18;
-  --color-ink: #171310;
+  --color-brand-dark: #b34a12;
+  --color-brand-darker: #9a3e0e;
+  --color-ink: #1c1917;
+  --color-ink-soft: #292524;
   --color-paper: #fbf6ee;
   --color-paper-deep: #f3e9d8;
-  --color-palace: #6f6a63;
+  --color-surface: #ffffff;
+  --color-palace: #57534e;
+  --color-secondary: #57534e;
   --color-line: #e3d7c4;
-  --color-wa: #1faa55;
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Public Sans", system-ui, sans-serif;
+  --color-line-strong: #c9b896;
+  --color-wa: #0f7a3e;
+  --color-wa-dark: #0e6e38;
+
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* 8px system; radii stay in the 8–12px band (rounded-lg = 12px site-wide). */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 0.75rem;
+
+  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.06);
+  --shadow-bar: 0 -1px 8px rgb(28 25 23 / 0.08);
+
+  /* Support text 13–14px; body 16–18px with comfortable leading. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 1rem;
+  --text-base--line-height: 1.65;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.65;
 }
 
-html {
-  scroll-behavior: smooth;
+:root {
+  --container-max: 72.5rem; /* 1160px */
+  --container-pad: clamp(1rem, 4vw, 1.5rem); /* 16px mobile → 24px desktop */
+  /* Full gap between stacked sections: 40px mobile → 72px desktop.
+     Section/PageHero apply half of this on each side so two stacked
+     sections add up to one token, not two. */
+  --space-section: clamp(2.5rem, 7vw, 4.5rem);
+  --header-height: 3.5rem;
+  --mobile-bar-height: 3.5rem; /* 56px, plus safe-area inset */
+  --focus-ring: #9a3e0e;
 }
 
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-height) + 1rem);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Prices and phone numbers align digit-for-digit. */
+  table,
+  .mh-price {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: var(--color-brand-dark);
+    color: #fff;
+  }
+
+  /* One visible focus treatment everywhere, including page-level links,
+     cards and form fields. */
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
-::selection {
-  background: #f47a31;
-  color: #fff;
+@layer components {
+  /* Layout -------------------------------------------------------------- */
+  .mh-container {
+    width: min(100%, var(--container-max));
+    margin-inline: auto;
+    padding-inline: var(--container-pad);
+  }
+
+  .mh-section {
+    padding-block: calc(var(--space-section) / 2);
+  }
+
+  /* Type ---------------------------------------------------------------- */
+  /* H1 32px mobile → 56px desktop; section titles 26px → 38px;
+     card titles 20px → 24px; lead 16px → 18px; support 14px. */
+  .mh-h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.55rem + 2.2vw, 3.5rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+
+  .mh-h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.625rem, 1.35rem + 1.4vw, 2.375rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .mh-card-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .mh-kicker {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-brand-darker);
+  }
+
+  .mh-lead {
+    font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+    line-height: 1.65;
+    color: var(--color-palace);
+  }
+
+  .mh-support {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--color-palace);
+  }
+
+  .mh-price {
+    font-weight: 700;
+    color: var(--color-brand-dark);
+    white-space: nowrap;
+  }
+
+  .mh-link {
+    font-weight: 700;
+    color: var(--color-brand-dark);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .mh-link:hover {
+    color: var(--color-brand-darker);
+  }
+
+  /* Buttons: 48px tall, 10px radius, solid fills only. ------------------- */
+  .mh-btn {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-md);
+    padding-inline: 1.25rem;
+    padding-block: 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    transition: background-color 150ms ease;
+  }
+
+  .mh-btn-call {
+    background: var(--color-ink);
+    color: #fff;
+  }
+
+  .mh-btn-call:hover {
+    background: var(--color-ink-soft);
+  }
+
+  .mh-btn-wa {
+    background: var(--color-wa);
+    color: #fff;
+  }
+
+  .mh-btn-wa:hover {
+    background: var(--color-wa-dark);
+  }
+
+  .mh-btn-brand {
+    background: var(--color-brand-dark);
+    color: #fff;
+  }
+
+  .mh-btn-brand:hover {
+    background: var(--color-brand-darker);
+  }
+
+  /* Cards / surfaces ------------------------------------------------------ */
+  .mh-card {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    padding: clamp(1.25rem, 3vw, 1.5rem);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Form fields (contact enquiry form): 48px, 16px text so iOS does not
+     zoom on focus. */
+  .mh-input {
+    min-height: 3rem;
+    width: 100%;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    padding: 0.75rem 0.875rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+
+  .mh-input:focus {
+    border-color: var(--color-brand-dark);
+  }
+
+  /* Footer / mobile bar -------------------------------------------------- */
+
+  /* Reserve exactly the fixed bar's height inside the (dark) footer so the
+     bar never covers footer content and no paper strip shows at page end.
+     With this in place the App wrapper's pb-14 is redundant. */
+  @media (max-width: 63.999rem) {
+    .mh-footer {
+      padding-bottom: calc(var(--mobile-bar-height) + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  .mh-mobile-bar {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: var(--shadow-bar);
+    transition:
+      transform 200ms ease,
+      visibility 200ms ease;
+  }
+
+  /* While a form field is focused (on-screen keyboard up), get the fixed
+     bar out of the way of the enquiry form. */
+  @media (max-width: 63.999rem) {
+    body:has(input:focus, textarea:focus, select:focus) .mh-mobile-bar {
+      transform: translateY(110%);
+      visibility: hidden;
+    }
+  }
 }

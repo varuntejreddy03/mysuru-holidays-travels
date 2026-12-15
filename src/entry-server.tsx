@@ -17,6 +17,7 @@ export function render(path: string) {
       name: BUSINESS,
       url: `${SITE_URL}/`,
       telephone: '+91 99029 97007',
+      makesOffer: ['Bangalore airport pickup and drop','Local cab packages in Bangalore and Mysore','Tour packages from Bangalore and Mysore','Cab and vehicle hire'].map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })),
       areaServed: [
         { '@type': 'City', name: 'Bangalore' },
         { '@type': 'City', name: 'Mysore' },

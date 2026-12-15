@@ -16,8 +16,9 @@ function writePage(path, outFile) {
     .replaceAll('<!--CANONICAL-->', canonical)
     .replace('<!--JSONLD-->', `<script type="application/ld+json">${jsonLd}</script>`)
     .replace('<!--APP-->', html);
+  const finalPage = path === '/404' ? page.replace('</head>', '<meta name="robots" content="noindex" /></head>') : page;
   mkdirSync(dirname(outFile), { recursive: true });
-  writeFileSync(outFile, page);
+  writeFileSync(outFile, finalPage);
   console.log('prerendered', path);
 }
 

@@ -28,35 +28,38 @@ const base = (s: string) => `${s} | ${BUSINESS}`;
 export const routes: RouteMeta[] = [
   {
     path: '/',
-    title: base('Bangalore Airport Cabs, Mysore Trips and Tour Packages'),
-    description: `Airport pickup and drop in Bangalore from ₹1,500, Bangalore and Mysore local packages, one-day Mysore trip, Coorg, Chikmagalur and Goa packages. Call or WhatsApp ${PHONE_DISPLAY}.`,
+    title: base('Bangalore Airport Cab, Mysore Trips and Tour Packages'),
+    description: `Bangalore airport cab for pickup and drop from ₹1,500, Bangalore and Mysore local cab packages, and one-day Mysore, Coorg, Chikmagalur and Goa trips. Call or WhatsApp ${PHONE_DISPLAY}.`,
   },
   {
     path: '/airport-cabs',
-    title: base('Bangalore Airport Pickup and Drop from ₹1,500'),
+    title: base('Bangalore Airport Cab: Pickup and Drop from ₹1,500'),
     description: `Bangalore airport to city and city to airport cab: Sedan ₹1,500, Maruti Ertiga ₹2,500, Innova Crysta ₹3,000. Book on call or WhatsApp ${PHONE_DISPLAY}.`,
     breadcrumb: [{ href: '/airport-cabs', label: 'Airport cabs' }],
   },
   {
     path: '/local-packages',
-    title: base('Bangalore and Mysore Local Cab Packages'),
+    title: base('Bangalore & Mysore Local Cab Packages'),
     description:
-      'Local cab package 4 hrs/40 km from ₹1,300, 6 hrs/60 km and 8 hrs/80 km slabs for Sedan, Maruti Ertiga and Innova Crysta in Bangalore and Mysore.',
+      'Bangalore local cab packages and Mysore local cab packages: 4 hrs/40 km from ₹1,300, plus 6 hrs/60 km and 8 hrs/80 km slabs for Sedan, Maruti Ertiga and Innova Crysta.',
     breadcrumb: [{ href: '/local-packages', label: 'Local packages' }],
   },
   {
     path: '/packages',
     title: base('Tour Packages from Bangalore'),
     description:
-      'One-day Mysore, Coorg, Chikmagalur, Goa, Nandi Hills and Isha Foundation, and Mysore waterfalls packages from Bangalore, priced by vehicle.',
+      'One-day Mysore trip from Bangalore, Coorg cab package from Bangalore, plus Chikmagalur, Goa, Nandi Hills and Isha Foundation, and Mysore waterfalls packages, priced by vehicle.',
     breadcrumb: [{ href: '/packages', label: 'Packages' }],
   },
   ...packages.map((pkg) => ({
     path: `/packages/${pkg.slug}`,
     title: base(pkg.name),
-    description: `${pkg.name}. ${pkg.duration}. ${
+    description:
+      pkg.slug === 'coorg'
+        ? `Coorg cab package from Bangalore for 2 or 3 days, vehicle prices from ₹8,000. Toll and parking separate. Book on WhatsApp ${PHONE_DISPLAY}.`
+        : `${pkg.name}. ${pkg.duration}. ${
       pkg.fromPrice ? `Vehicle prices from ₹${pkg.fromPrice.toLocaleString('en-IN')}.` : 'Price on enquiry.'
-    } ${pkg.priceNote} Book on WhatsApp ${PHONE_DISPLAY}.`,
+      } ${pkg.priceNote} Book on WhatsApp ${PHONE_DISPLAY}.`,
     breadcrumb: [
       { href: '/packages', label: 'Packages' },
       { href: `/packages/${pkg.slug}`, label: pkg.name },
@@ -66,14 +69,14 @@ export const routes: RouteMeta[] = [
     path: '/destinations',
     title: base('Destinations: Pondicherry, Tirupati, Badami, Gokarna, Ooty'),
     description:
-      'Cab trips to Pondicherry, Tirupati, Rameshwaram, Kedarnath, Badami and Pattadakal, Chitradurga, Karwar, Gokarna and Murudeshwara, Lepakshi, Arunachala, Ooty, Shimoga, Dharmasthala and Kukke Subramanya. Priced on enquiry.',
+      'Cab trips from Bangalore and Mysore to Pondicherry, Tirupati, Rameshwaram, Badami, Gokarna and Murudeshwara, Ooty, Dharmasthala and more. Priced on enquiry.',
     breadcrumb: [{ href: '/destinations', label: 'Destinations' }],
   },
   {
     path: '/fleet',
-    title: base('Vehicles and 2 to 10 Day Hire Prices'),
+    title: base('Innova Crysta Hire in Bangalore and Vehicle Hire Prices'),
     description:
-      'Sedan, Maruti Ertiga, Innova Crysta and Tempo Traveller hire for 2 to 10 days, from ₹7,200. Driver bata, toll and parking separate.',
+      'Innova Crysta hire in Bangalore, plus Sedan, Maruti Ertiga and Tempo Traveller hire for 2 to 10 days from ₹7,200. Driver bata, toll and parking separate.',
     breadcrumb: [{ href: '/fleet', label: 'Vehicles and hire' }],
   },
   {
@@ -139,9 +142,17 @@ function pageFor(path: string): ReactNode {
 export default function App({ path }: { path: string }) {
   const clean = path.length > 1 ? path.replace(/\/+$/, '') : path;
   return (
-    <div className="flex min-h-screen flex-col pb-14 lg:pb-0">
+    <div className="flex min-h-screen flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-ink focus:underline focus:outline-none focus:ring-2 focus:ring-brand"
+      >
+        Skip to main content
+      </a>
       <Header path={clean} />
-      <main className="flex-1">{pageFor(clean)}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+        {pageFor(clean)}
+      </main>
       <Footer />
       <MobileBar />
     </div>

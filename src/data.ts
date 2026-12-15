@@ -1,10 +1,12 @@
 export const SITE_URL = 'https://mysuru-holidays-travels.vercel.app';
 export const BUSINESS = 'Mysuru Holidays Travels';
 export const PHONE_DISPLAY = '+91 99029 97007';
-export const PHONE_TEL = 'tel:+919902997007';
+const PHONE_DIGITS = '919902997007';
+export const PHONE_TEL = `tel:+${PHONE_DIGITS}`;
 
+/** WhatsApp deep link; encodeURIComponent escapes spaces, newlines and punctuation. */
 export function wa(message: string): string {
-  return `https://wa.me/919902997007?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${PHONE_DIGITS}?text=${encodeURIComponent(message)}`;
 }
 
 export function inr(n: number): string {
@@ -13,6 +15,8 @@ export function inr(n: number): string {
 
 export interface Photo {
   src: string;
+  /** Intrinsic width of the Wikimedia thumbnail in src (height varies by file). */
+  width: number;
   alt: string;
   caption: string;
   filePage: string;
@@ -24,156 +28,182 @@ const C = 'https://commons.wikimedia.org/wiki/File:';
 export const photos = {
   mysorePalace: {
     src: `${W}/8/8d/Mysore_Palace_S-KA-748.jpg/1280px-Mysore_Palace_S-KA-748.jpg`,
+    width: 1280,
     alt: 'Mysore Palace front facade with its red domes',
     caption: 'Mysore Palace',
     filePage: `${C}Mysore_Palace_S-KA-748.jpg`,
   },
   airport: {
     src: `${W}/9/9e/Kempegowda_International_Airport%2C_Bengaluru_%28Ank_Kumar%2C_Infosys%29_01.jpg/1280px-Kempegowda_International_Airport%2C_Bengaluru_%28Ank_Kumar%2C_Infosys%29_01.jpg`,
+    width: 1280,
     alt: 'Kempegowda International Airport terminal, Bengaluru',
     caption: 'Kempegowda International Airport, Bengaluru',
     filePage: `${C}Kempegowda_International_Airport,_Bengaluru_(Ank_Kumar,_Infosys)_01.jpg`,
   },
   vidhanaSoudha: {
     src: `${W}/e/e4/Vidhana_Soudha%2C_front_%2801%29.jpg/960px-Vidhana_Soudha%2C_front_%2801%29.jpg`,
+    width: 960,
     alt: 'Vidhana Soudha building in Bangalore',
     caption: 'Vidhana Soudha, Bangalore',
     filePage: `${C}Vidhana_Soudha,_front_(01).jpg`,
   },
   bangalore: {
     src: `${W}/a/a5/Bangalore_Panorama.jpg/960px-Bangalore_Panorama.jpg`,
-    alt: 'Bangalore city panorama',
+    width: 960,
+    alt: 'Panoramic view of Bangalore city',
     caption: 'Bangalore',
     filePage: `${C}Bangalore_Panorama.jpg`,
   },
   chamundi: {
     src: `${W}/d/d1/Chamundeshwari_Temple_Mysore.jpg/960px-Chamundeshwari_Temple_Mysore.jpg`,
+    width: 960,
     alt: 'Chamundeshwari Temple gopuram on Chamundi Hills, Mysore',
     caption: 'Chamundeshwari Temple, Chamundi Hills',
     filePage: `${C}Chamundeshwari_Temple_Mysore.jpg`,
   },
   abbeyFalls: {
     src: `${W}/5/51/Abbey_falls_2010.jpg/1280px-Abbey_falls_2010.jpg`,
+    width: 1280,
     alt: 'Abbey Falls near Madikeri, Coorg',
     caption: 'Abbey Falls, Coorg',
     filePage: `${C}Abbey_falls_2010.jpg`,
   },
   mullayanagiri: {
     src: `${W}/a/a3/Mullayanagiri_Peak1.jpg/960px-Mullayanagiri_Peak1.jpg`,
+    width: 960,
     alt: 'Mullayanagiri peak near Chikmagalur',
     caption: 'Mullayanagiri, Chikmagalur',
     filePage: `${C}Mullayanagiri_Peak1.jpg`,
   },
   goa: {
     src: `${W}/9/9c/Palolem_Beach%2C_South_Goa.jpg/1280px-Palolem_Beach%2C_South_Goa.jpg`,
+    width: 1280,
     alt: 'Palolem Beach in South Goa',
     caption: 'Palolem Beach, Goa',
     filePage: `${C}Palolem_Beach,_South_Goa.jpg`,
   },
   nandiHills: {
     src: `${W}/5/59/Panoramic_view_from_Nandi_Hills.jpg/960px-Panoramic_view_from_Nandi_Hills.jpg`,
+    width: 960,
     alt: 'View over the plains from Nandi Hills',
     caption: 'Nandi Hills',
     filePage: `${C}Panoramic_view_from_Nandi_Hills.jpg`,
   },
   gaganachukki: {
     src: `${W}/4/46/Gaganachukki_waterfalls%2C_Karnataka%2C_India_%282006%29_3.jpg/960px-Gaganachukki_waterfalls%2C_Karnataka%2C_India_%282006%29_3.jpg`,
+    width: 960,
     alt: 'Gaganachukki Falls on the Kaveri at Shivanasamudra',
     caption: 'Gaganachukki Falls, Shivanasamudra',
     filePage: `${C}Gaganachukki_waterfalls,_Karnataka,_India_(2006)_3.jpg`,
   },
   pondicherry: {
     src: `${W}/8/82/Beach_Promenade%2C_Pondicherry%2C_India.jpg/960px-Beach_Promenade%2C_Pondicherry%2C_India.jpg`,
+    width: 960,
     alt: 'Beach promenade in Pondicherry',
     caption: 'Promenade Beach, Pondicherry',
     filePage: `${C}Beach_Promenade,_Pondicherry,_India.jpg`,
   },
   tirupati: {
     src: `${W}/4/4e/Tirumala_090615.jpg/960px-Tirumala_090615.jpg`,
-    alt: 'Tirumala temple at Tirupati',
+    width: 960,
+    alt: 'Tirumala temple at Tirupati, Andhra Pradesh',
     caption: 'Tirumala, Tirupati',
     filePage: `${C}Tirumala_090615.jpg`,
   },
   rameshwaram: {
     src: `${W}/9/9f/Ramanathaswamy_Temple_01.jpg/1280px-Ramanathaswamy_Temple_01.jpg`,
+    width: 1280,
     alt: 'Ramanathaswamy Temple, Rameshwaram',
     caption: 'Ramanathaswamy Temple, Rameshwaram',
     filePage: `${C}Ramanathaswamy_Temple_01.jpg`,
   },
   kedarnath: {
     src: `${W}/e/ec/Kedarnath_2.jpg/1280px-Kedarnath_2.jpg`,
+    width: 1280,
     alt: 'Kedarnath temple with Himalayan peaks behind',
     caption: 'Kedarnath',
     filePage: `${C}Kedarnath_2.jpg`,
   },
   badami: {
     src: `${W}/2/26/Badami.JPG/1280px-Badami.JPG`,
+    width: 1280,
     alt: 'Badami cave temples above Agastya lake',
     caption: 'Badami',
     filePage: `${C}Badami.JPG`,
   },
   chitradurga: {
     src: `${W}/b/bb/Chitradurga_fort_Image_%287%29%2C_Karnataka%2C_India.jpg/1280px-Chitradurga_fort_Image_%287%29%2C_Karnataka%2C_India.jpg`,
+    width: 1280,
     alt: 'Chitradurga fort walls and boulders',
     caption: 'Chitradurga Fort',
     filePage: `${C}Chitradurga_fort_Image_(7),_Karnataka,_India.jpg`,
   },
   karwar: {
     src: `${W}/9/9d/Karwar_Beach.jpg/960px-Karwar_Beach.jpg`,
-    alt: 'Karwar beach on the Karnataka coast',
+    width: 960,
+    alt: 'Karwar beach on the north Karnataka coast',
     caption: 'Karwar',
     filePage: `${C}Karwar_Beach.jpg`,
   },
   gokarna: {
     src: `${W}/2/2a/Om_beach_Gokarna.JPG/1280px-Om_beach_Gokarna.JPG`,
+    width: 1280,
     alt: 'Om Beach at Gokarna',
     caption: 'Om Beach, Gokarna',
     filePage: `${C}Om_beach_Gokarna.JPG`,
   },
   murudeshwara: {
     src: `${W}/a/ab/Murudeshwara_Temple%2CUttar_Karnataka.jpg/960px-Murudeshwara_Temple%2CUttar_Karnataka.jpg`,
-    alt: 'Murudeshwara temple gopuram',
+    width: 960,
+    alt: 'Murudeshwara temple gopuram on the Karnataka coast',
     caption: 'Murudeshwara',
     filePage: `${C}Murudeshwara_Temple,Uttar_Karnataka.jpg`,
   },
   lepakshi: {
     src: `${W}/1/19/Kalyan_Mantap_Lepakshi.JPG/960px-Kalyan_Mantap_Lepakshi.JPG`,
+    width: 960,
     alt: 'Kalyan Mantap pillars at Lepakshi temple',
     caption: 'Lepakshi',
     filePage: `${C}Kalyan_Mantap_Lepakshi.JPG`,
   },
   arunachala: {
     src: `${W}/6/68/Arunachala_morning.jpg/1280px-Arunachala_morning.jpg`,
+    width: 1280,
     alt: 'Arunachala hill at Tiruvannamalai in the morning',
     caption: 'Arunachala, Tiruvannamalai',
     filePage: `${C}Arunachala_morning.jpg`,
   },
   ooty: {
     src: `${W}/e/e2/Ooty_Lake.jpg/960px-Ooty_Lake.jpg`,
+    width: 960,
     alt: 'Ooty Lake with boats',
     caption: 'Ooty Lake',
     filePage: `${C}Ooty_Lake.jpg`,
   },
   jogFalls: {
     src: `${W}/f/f5/Jog_Falls_05092016.jpg/1280px-Jog_Falls_05092016.jpg`,
+    width: 1280,
     alt: 'Jog Falls near Shimoga',
     caption: 'Jog Falls, Shimoga side',
     filePage: `${C}Jog_Falls_05092016.jpg`,
   },
   dharmasthala: {
     src: `${W}/a/a9/Dharmasthala_Temple%2C_Karnataka_%282025%29_04.jpg/1280px-Dharmasthala_Temple%2C_Karnataka_%282025%29_04.jpg`,
-    alt: 'Dharmasthala temple',
+    width: 1280,
+    alt: 'Dharmasthala temple in Karnataka',
     caption: 'Dharmasthala',
     filePage: `${C}Dharmasthala_Temple,_Karnataka_(2025)_04.jpg`,
   },
   kukke: {
     src: `${W}/4/47/Kukke_Subramanya_Temple_4.jpg/960px-Kukke_Subramanya_Temple_4.jpg`,
-    alt: 'Kukke Subramanya temple',
+    width: 960,
+    alt: 'Kukke Subramanya temple in Karnataka',
     caption: 'Kukke Subramanya',
     filePage: `${C}Kukke_Subramanya_Temple_4.jpg`,
   },
   tumakuru: {
     src: `${W}/e/ef/Yoga_Narasimha_Temple_Devarayanadurga.JPG/960px-Yoga_Narasimha_Temple_Devarayanadurga.JPG`,
+    width: 960,
     alt: 'Yoga Narasimha Temple at Devarayanadurga, Tumakuru district',
     caption: 'Devarayanadurga, Tumakuru',
     filePage: `${C}Yoga_Narasimha_Temple_Devarayanadurga.JPG`,
@@ -246,7 +276,7 @@ export const packages: PackageInfo[] = [
     duration: '1 day, Bangalore to Bangalore',
     photo: photos.mysorePalace,
     fromPrice: 6000,
-    priceNote: 'All include, as quoted. Confirm on WhatsApp what the price covers for your date.',
+    priceNote: 'Quoted as all include. Confirm on WhatsApp what the price covers for your date.',
     places: [
       'Sri Ranganathaswamy Temple, Srirangapatna',
       "Tipu Sultan's Summer Palace",
@@ -290,7 +320,7 @@ export const packages: PackageInfo[] = [
       { vehicle: 'Innova Crysta', options: [{ label: '2 days', price: 11800 }, { label: '3 days', price: 17700 }] },
       { vehicle: 'Tempo Traveller', options: [{ label: '2 days', price: 14400 }, { label: '3 days', price: 22000 }] },
     ],
-    note: 'Cab facilities are available from both Bangalore and Mysore sides for this trip. Stay is arranged by you; the price above is for the vehicle and driver.',
+    note: 'You can start this trip from Bangalore or Mysore. Stay is arranged by you; the vehicle prices listed for this package are for the vehicle and driver.',
   },
   {
     slug: 'chikmagalur',
@@ -444,7 +474,7 @@ export const faqs = [
   },
   {
     q: 'Do packages start and end in Bangalore?',
-    a: 'Yes. Package trips run Bangalore to Bangalore. Cab facilities are also available from the Mysore side, so if you are starting from Mysore, say so in your message.',
+    a: 'Yes. Package trips run Bangalore to Bangalore. You can also start from Mysore, so say so in your message if that is your starting point.',
   },
   {
     q: 'How do I book?',
