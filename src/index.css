@@ -1,303 +1,681 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Mysuru Holidays Travels — design tokens
-   Fraunces (display) + Public Sans (body) on warm paper. Orange #F47A31 is
-   decorative / large-scale only (2.7:1 on white); small text, prices and
-   button fills use the darker oranges below, which pass WCAG AA:
-     brand-dark   #B34A12 — 5.4:1 on white, 5.0:1 on paper
-     brand-darker #9A3E0E — 6.8:1 on white, 6.4:1 on paper (kickers, hover)
-     wa           #0F7A3E — white text 5.4:1;  wa-dark #0E6E38 — 6.4:1
-     palace       #57534E — 7.6:1 on white, 7.1:1 on paper (secondary text)
-   Existing token names (brand, brand-dark, ink, paper, paper-deep, palace,
-   line, wa) are kept so pages.tsx classes keep working unchanged.
+   Mysuru Holidays Travels — V3 design tokens (Roles A + F)
+   Karnataka travel guide + typeset cab tariff.
+   Colour contrast (WCAG, computed):
+     ink #201B17      15.9:1 ivory · 17.1:1 white
+     body #49413B      9.3:1 ivory · 10.0:1 white
+     price #A5410A     5.8:1 ivory ·  6.3:1 white   (hover #8A3608: 7.5/8.0)
+     wa #11683D        white text 6.8:1 (hover #0D5531 8.9:1, active #0A4528 11.1:1)
+     orange #F47A31    decorative / large only (2.5:1 ivory) — never small text
+     rule #DED5C7      decorative only; functional borders use #8A7D6B (3.7:1 ivory)
+     focus #A5410A     5.8:1 ivory · 6.3:1 white; on ink footer #F47A31 (6.2:1)
 --------------------------------------------------------------------------- */
 @theme {
   --color-brand: #f47a31;
-  --color-brand-dark: #b34a12;
-  --color-brand-darker: #9a3e0e;
-  --color-ink: #1c1917;
-  --color-ink-soft: #292524;
+  --color-brand-dark: #a5410a;
+  --color-brand-darker: #8a3608;
+  --color-ink: #201b17;
+  --color-ink-soft: #49413b;
+  --color-body: #49413b;
   --color-paper: #fbf6ee;
   --color-paper-deep: #f3e9d8;
   --color-surface: #ffffff;
-  --color-palace: #57534e;
-  --color-secondary: #57534e;
-  --color-line: #e3d7c4;
-  --color-line-strong: #c9b896;
-  --color-wa: #0f7a3e;
-  --color-wa-dark: #0e6e38;
+  --color-palace: #49413b;
+  --color-secondary: #49413b;
+  --color-line: #ded5c7;
+  --color-line-strong: #8a7d6b;
+  --color-wa: #11683d;
+  --color-wa-dark: #0d5531;
+  --color-wa-active: #0a4528;
+  --color-error: #b42318;
 
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
-  --font-sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", "Fraunces Fallback", Georgia, "Times New Roman", serif;
+  --font-sans: "Public Sans", "Public Sans Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* 8px system; radii stay in the 8–12px band (rounded-lg = 12px site-wide). */
   --radius-sm: 0.5rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 0.75rem;
+  --radius-md: 0.625rem; /* buttons 10px */
+  --radius-lg: 0.875rem; /* cards 14px */
+  --radius-xl: 0.875rem;
 
-  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.06);
-  --shadow-bar: 0 -1px 8px rgb(28 25 23 / 0.08);
+  --shadow-card: 0 1px 2px rgb(32 27 23 / 0.05);
+  --shadow-bar: 0 -1px 8px rgb(32 27 23 / 0.1);
 
-  /* Support text 13–14px; body 16–18px with comfortable leading. */
   --text-xs: 0.8125rem;
-  --text-xs--line-height: 1.5;
+  --text-xs--line-height: 1.25rem;
   --text-sm: 0.875rem;
-  --text-sm--line-height: 1.55;
+  --text-sm--line-height: 1.25rem;
   --text-base: 1rem;
-  --text-base--line-height: 1.65;
-  --text-lg: 1.125rem;
-  --text-lg--line-height: 1.65;
+  --text-base--line-height: 1.5625rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.5625rem;
+}
+
+/* Metric-compatible fallbacks so swap does not shift the fare baseline. */
+@font-face {
+  font-family: "Fraunces Fallback";
+  src: local("Georgia");
+  size-adjust: 102%;
+  ascent-override: 92%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Public Sans Fallback";
+  src: local("Arial"), local("Helvetica Neue");
+  size-adjust: 101%;
+  ascent-override: 94%;
+  descent-override: 24%;
+  line-gap-override: 0%;
 }
 
 :root {
   --container-max: 72.5rem; /* 1160px */
-  --container-pad: clamp(1rem, 4vw, 1.5rem); /* 16px mobile → 24px desktop */
-  /* Full gap between stacked sections: 40px mobile → 72px desktop.
-     Section/PageHero apply half of this on each side so two stacked
-     sections add up to one token, not two. */
-  --space-section: clamp(2.5rem, 7vw, 4.5rem);
-  --header-height: 3.5rem;
-  --mobile-bar-height: 3.5rem; /* 56px, plus safe-area inset */
-  --focus-ring: #9a3e0e;
+  --container-pad: 1rem; /* 16px mobile gutters */
+  --space-section: 2.5rem; /* 40px mobile (36–44) */
+  --header-height: 3.75rem;
+  --mobile-bar-height: 3.5rem;
+  --focus-ring: #a5410a;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 48rem) {
+  :root { --container-pad: 1.5rem; }
+}
+@media (min-width: 64rem) {
+  :root { --space-section: 4.5rem; } /* 72px desktop (64–80) */
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: calc(var(--header-height) + 1rem);
+    scroll-padding-bottom: calc(var(--mobile-bar-height) + env(safe-area-inset-bottom, 0px) + 1rem);
   }
-
+  @media (min-width: 64rem) {
+    html { scroll-padding-bottom: 1rem; }
+  }
   @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
   }
-
   body {
     background: var(--color-paper);
-    color: var(--color-ink);
+    color: var(--color-body);
     font-family: var(--font-sans);
     font-size: 1rem;
-    line-height: 1.65;
+    font-weight: 400;
+    line-height: 1.5625rem; /* 16/25 */
+    font-synthesis: none;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overflow-x: clip;
   }
-
-  h1,
-  h2,
-  h3 {
+  h1, h2, h3 {
+    color: var(--color-ink);
     text-wrap: balance;
+    font-optical-sizing: auto;
   }
-
-  p {
-    text-wrap: pretty;
+  p { text-wrap: pretty; }
+  table, .mh-price, .mh-fare-amount {
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: "lnum" 1, "tnum" 1;
   }
-
-  /* Prices and phone numbers align digit-for-digit. */
-  table,
-  .mh-price {
-    font-variant-numeric: tabular-nums;
-  }
-
-  ::selection {
-    background: var(--color-brand-dark);
-    color: #fff;
-  }
-
-  /* One visible focus treatment everywhere, including page-level links,
-     cards and form fields. */
+  ::selection { background: var(--color-brand-dark); color: #fff; }
   :focus-visible {
     outline: 3px solid var(--focus-ring);
-    outline-offset: 2px;
+    outline-offset: 3px;
     border-radius: 2px;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      scroll-behavior: auto !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
+  .mh-footer :focus-visible { outline-color: var(--color-brand); }
 }
 
 @layer components {
-  /* Layout -------------------------------------------------------------- */
   .mh-container {
     width: min(100%, var(--container-max));
     margin-inline: auto;
     padding-inline: var(--container-pad);
   }
+  .mh-section { padding-block: calc(var(--space-section) / 2); }
+  .mh-prose { max-width: 62ch; }
 
-  .mh-section {
-    padding-block: calc(var(--space-section) / 2);
-  }
-
-  /* Type ---------------------------------------------------------------- */
-  /* H1 32px mobile → 56px desktop; section titles 26px → 38px;
-     card titles 20px → 24px; lead 16px → 18px; support 14px. */
+  /* Type — exact V3 scale ---------------------------------------------- */
   .mh-h1 {
     font-family: var(--font-display);
-    font-size: clamp(2rem, 1.55rem + 2.2vw, 3.5rem);
-    font-weight: 600;
-    line-height: 1.08;
-    letter-spacing: -0.01em;
+    font-size: 2.125rem; /* 34 */
+    font-weight: 580;
+    line-height: 2.3125rem; /* 37 */
+    letter-spacing: -0.025em;
+    font-optical-sizing: auto;
   }
-
+  @media (max-width: 22.5rem) {
+    .mh-h1-long { font-size: 1.875rem; line-height: 2.125rem; } /* 30/34 at 320 */
+  }
+  @media (min-width: 48rem) {
+    .mh-h1 { font-size: 2.75rem; line-height: 2.9375rem; }
+  }
+  @media (min-width: 64rem) {
+    .mh-h1 { font-size: 3.375rem; line-height: 3.5625rem; } /* 54/57 */
+  }
   .mh-h2 {
     font-family: var(--font-display);
-    font-size: clamp(1.625rem, 1.35rem + 1.4vw, 2.375rem);
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
+    font-size: 1.6875rem; /* 27 */
+    font-weight: 580;
+    line-height: 1.9375rem; /* 31 */
+    letter-spacing: -0.018em;
+    font-optical-sizing: auto;
   }
-
+  @media (min-width: 64rem) {
+    .mh-h2 { font-size: 2.25rem; line-height: 2.5625rem; } /* 36/41 */
+  }
   .mh-card-title {
     font-family: var(--font-display);
-    font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
-    font-weight: 600;
-    line-height: 1.25;
+    font-size: 1.375rem; /* 22 */
+    font-weight: 580;
+    line-height: 1.625rem; /* 26 */
+    letter-spacing: -0.012em;
+    font-optical-sizing: auto;
   }
-
   .mh-kicker {
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-brand-darker);
-  }
-
-  .mh-lead {
-    font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
-    line-height: 1.65;
-    color: var(--color-palace);
-  }
-
-  .mh-support {
     font-size: 0.875rem;
-    line-height: 1.55;
-    color: var(--color-palace);
+    font-weight: 600;
+    line-height: 1.25rem;
+    letter-spacing: 0.01em;
+    color: var(--color-brand-dark);
   }
-
+  .mh-lead {
+    font-size: 1rem;
+    line-height: 1.5625rem;
+    color: var(--color-body);
+    max-width: 62ch;
+  }
+  .mh-route-detail, .mh-support {
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    color: var(--color-body);
+  }
+  .mh-control {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
   .mh-price {
-    font-weight: 700;
+    font-weight: 650;
     color: var(--color-brand-dark);
     white-space: nowrap;
   }
+  .mh-price-enquiry {
+    font-weight: 600;
+    color: var(--color-body);
+    white-space: normal;
+  }
 
+  /* Hero fare baseline: small From · 34–40px amount · 14px unit -------- */
+  .mh-fare-baseline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5rem;
+    row-gap: 0.125rem;
+  }
+  .mh-fare-from {
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    color: var(--color-body);
+  }
+  .mh-fare-amount {
+    font-size: 2.25rem; /* 36 */
+    font-weight: 650;
+    line-height: 2.5rem;
+    letter-spacing: -0.015em;
+    color: var(--color-brand-dark);
+    white-space: nowrap;
+  }
+  @media (min-width: 64rem) {
+    .mh-fare-amount { font-size: 2.5rem; line-height: 2.75rem; } /* 40 */
+  }
+  .mh-fare-unit {
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    color: var(--color-body);
+  }
+  .mh-fare-amount-sm { font-size: 1.375rem; line-height: 1.75rem; }
+
+  /* Links --------------------------------------------------------------- */
   .mh-link {
-    font-weight: 700;
+    display: inline-block;
+    padding-block: 0.8125rem;
+    margin-block: -0.8125rem;
+    padding-inline: 0.125rem;
+    margin-inline: -0.125rem;
+    font-weight: 600;
     color: var(--color-brand-dark);
     text-decoration: underline;
     text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    transition: color 150ms ease;
+  }
+  .mh-link:hover { color: var(--color-brand-darker); }
+  .mh-link:active { color: var(--color-ink); }
+
+  /* Text link with arrow (navigation / view itinerary) */
+  .mh-arrow-link {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    color: var(--color-brand-dark);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 150ms ease;
+  }
+  .mh-arrow-link:hover { color: var(--color-brand-darker); }
+  .mh-arrow-link:active { color: var(--color-ink); }
+  .mh-arrow-link .mh-arrow {
+    flex-shrink: 0;
+    transition: transform 180ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mh-arrow-link:hover .mh-arrow,
+    .mh-card-hover:hover .mh-arrow { transform: translateX(3px); }
   }
 
-  .mh-link:hover {
-    color: var(--color-brand-darker);
-  }
-
-  /* Buttons: 48px tall, 10px radius, solid fills only. ------------------- */
+  /* Buttons — 48px, 18px padding, 10px radius, 18px icons, 8px gap ----- */
   .mh-btn {
     display: inline-flex;
     min-height: 3rem;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    border: 1px solid transparent;
     border-radius: var(--radius-md);
-    padding-inline: 1.25rem;
-    padding-block: 0.75rem;
+    padding-inline: 1.125rem;
+    padding-block: 0.625rem;
     font-size: 0.9375rem;
-    font-weight: 700;
-    line-height: 1.25;
+    font-weight: 600;
+    line-height: 1.25rem;
     text-align: center;
-    transition: background-color 150ms ease;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease,
+      transform 90ms ease;
   }
-
+  .mh-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .mh-btn:active { transform: scale(0.98); }
+  .mh-btn:disabled, .mh-btn[aria-disabled="true"] {
+    background: #e8dfd2;
+    border-color: var(--color-line-strong);
+    color: var(--color-body);
+    cursor: not-allowed;
+    transform: none;
+  }
+  .mh-btn-wa { background: var(--color-wa); color: #fff; }
+  .mh-btn-wa:hover { background: var(--color-wa-dark); }
+  .mh-btn-wa:active { background: var(--color-wa-active); }
   .mh-btn-call {
-    background: var(--color-ink);
-    color: #fff;
+    background: #fff;
+    border-color: var(--color-ink);
+    color: var(--color-ink);
   }
-
-  .mh-btn-call:hover {
-    background: var(--color-ink-soft);
-  }
-
-  .mh-btn-wa {
-    background: var(--color-wa);
-    color: #fff;
-  }
-
-  .mh-btn-wa:hover {
-    background: var(--color-wa-dark);
-  }
-
+  .mh-btn-call:hover { background: var(--color-paper-deep); }
+  .mh-btn-call:active { background: var(--color-line); }
+  /* Legacy alias: no third filled button — brand maps to Call outline. */
   .mh-btn-brand {
-    background: var(--color-brand-dark);
-    color: #fff;
+    background: #fff;
+    border-color: var(--color-ink);
+    color: var(--color-ink);
   }
+  .mh-btn-brand:hover { background: var(--color-paper-deep); }
 
-  .mh-btn-brand:hover {
-    background: var(--color-brand-darker);
+  /* IconLink (header phone / menu) */
+  .mh-icon-link {
+    display: inline-flex;
+    min-height: 3rem;
+    min-width: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-md);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    color: var(--color-ink);
+    transition: background-color 150ms ease, color 150ms ease, transform 90ms ease;
   }
+  .mh-icon-link svg { width: 18px; height: 18px; }
+  .mh-icon-link:hover { background: var(--color-paper); color: var(--color-brand-darker); }
+  .mh-icon-link:active { transform: scale(0.98); }
 
-  /* Cards / surfaces ------------------------------------------------------ */
+  /* Cards / panels — white only where grouping aids comparison/form ---- */
   .mh-card {
     border: 1px solid var(--color-line);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
-    padding: clamp(1.25rem, 3vw, 1.5rem);
-    box-shadow: var(--shadow-card);
+    padding: 1.25rem;
   }
 
-  /* Form fields (contact enquiry form): 48px, 16px text so iOS does not
-     zoom on focus. */
+  /* PackageCard: subgrid aligns fare + footer across each desktop row -- */
+  .mh-package-grid {
+    display: grid;
+    /* Subgrid rows inherit parent gaps: keep row-gap 0 so card internals
+       are not spaced out; card-to-card separation comes from footer padding. */
+    column-gap: 1.25rem;
+    row-gap: 0;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 40rem) {
+    .mh-package-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 64rem) {
+    .mh-package-grid { grid-template-columns: repeat(3, 1fr); column-gap: 1.5rem; }
+  }
+  .mh-destination-grid { row-gap: 1.25rem; }
+  @media (min-width: 64rem) {
+    .mh-destination-grid { row-gap: 1.5rem; grid-template-columns: repeat(4, 1fr); }
+  }
+  /* Grid items must be able to shrink below content size (200% zoom). */
+  main .grid > * { min-width: 0; }
+  .mh-package-card {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: #fff;
+  }
+  @supports not (grid-template-rows: subgrid) {
+    .mh-package-card { display: flex; flex-direction: column; }
+  }
+  .mh-package-card__media { display: block; overflow: hidden; }
+  .mh-package-card__media img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transition: transform 320ms var(--ease-out);
+  }
+  @media (max-width: 39.999rem) {
+    .mh-package-card__media img { height: 9.75rem; aspect-ratio: auto; } /* 156px compact */
+  }
+  .mh-package-card__body-pad { padding-inline: 1.125rem; }
+  @media (min-width: 64rem) {
+    .mh-package-card__body-pad { padding-inline: 1.25rem; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mh-package-card:hover .mh-package-card__media img,
+    .mh-package-card:focus-within .mh-package-card__media img { transform: scale(1.035); }
+  }
+
+  /* Destination compact card */
+  .mh-destination-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: #fff;
+  }
+  .mh-destination-card img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transition: transform 320ms var(--ease-out);
+  }
+  @media (max-width: 39.999rem) {
+    .mh-destination-card img { height: 9.75rem; aspect-ratio: auto; }
+  }
+
+  /* FareList / RateTable: one continuous surface, subtle rules -------- */
+  .mh-fare-surface {
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: #fff;
+  }
+  .mh-fare-table { width: 100%; border-collapse: collapse; text-align: left; }
+  .mh-fare-table thead th {
+    padding: 0.75rem 1.25rem;
+    border-bottom: 2px solid var(--color-ink);
+    background: var(--color-paper);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    color: var(--color-body);
+    vertical-align: bottom;
+  }
+  .mh-fare-table tbody th,
+  .mh-fare-table tbody td {
+    min-height: 3.25rem;
+    padding: 0.8125rem 1.25rem;
+    border-top: 1px solid var(--color-line);
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+  .mh-fare-table tbody tr:first-child th,
+  .mh-fare-table tbody tr:first-child td { border-top: 0; }
+  .mh-fare-table tbody th {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    color: var(--color-ink);
+  }
+  .mh-fare-table td.mh-num { text-align: right; }
+  .mh-fare-table th.mh-num { text-align: right; }
+  .mh-fare-row {
+    display: flex;
+    min-height: 3.25rem; /* 52px rows (48–56) */
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 1rem;
+  }
+  .mh-fare-row + .mh-fare-row { border-top: 1px solid var(--color-line); }
+
+  /* Home fare rows: route-line underline motif, tappable ---------------- */
+  .mh-home-fare-link {
+    display: flex;
+    min-height: 3.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+    padding-block: 0.625rem;
+    color: var(--color-ink);
+    transition: color 150ms ease;
+  }
+  .mh-home-fare-link:hover { color: var(--color-brand-darker); }
+  .mh-home-fare-label {
+    position: relative;
+    padding-bottom: 0.4375rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
+  .mh-home-fare-label::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.1875rem;
+    height: 1px;
+    background: var(--color-brand);
+    opacity: 0.65;
+  }
+  .mh-home-fare-label::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--color-brand-dark);
+    box-shadow: calc(100% + 0px) 0 0 transparent;
+  }
+  .mh-home-fare-link .mh-arrow {
+    flex-shrink: 0;
+    color: var(--color-brand-dark);
+    transition: transform 180ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mh-home-fare-link:hover .mh-arrow { transform: translateX(3px); }
+  }
+
+  /* Route line — confirmed itineraries only ---------------------------- */
+  .mh-route {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .mh-route::before {
+    content: "";
+    position: absolute;
+    top: 0.625rem;
+    bottom: 0.625rem;
+    left: 5px;
+    width: 1px;
+    background: var(--color-brand);
+    opacity: 0.7;
+    transform-origin: top;
+  }
+  .mh-route[data-route-state="pending"]::before { transform: scaleY(0); }
+  .mh-route[data-route-state="draw"]::before {
+    transform: scaleY(1);
+    transition: transform 420ms var(--ease-out);
+  }
+  .mh-route li {
+    position: relative;
+    padding: 0.375rem 0 0.375rem 1.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.4375rem;
+    color: var(--color-body);
+  }
+  .mh-route li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.8125rem;
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    border: 2px solid var(--color-brand-dark);
+    background: var(--color-paper);
+    z-index: 1;
+  }
+  .mh-route-on-white li::before { background: #fff; }
+  .mh-route-cols { columns: 1; }
+  @media (min-width: 48rem) {
+    .mh-route-cols { columns: 2; column-gap: 2.5rem; }
+    .mh-route-cols li { break-inside: avoid; }
+  }
+
+  /* Hero image settle: fixed crop, heading/fare/actions never hidden --- */
+  .mh-hero-media { overflow: hidden; border-radius: var(--radius-lg); }
+  .mh-hero-media img {
+    display: block;
+    width: 100%;
+    object-fit: cover;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mh-hero-media img { animation: mh-hero-settle 480ms var(--ease-out) both; }
+  }
+  @keyframes mh-hero-settle {
+    from { transform: scale(1.025); }
+    to { transform: scale(1); }
+  }
+
+  /* Menu open 180ms / close 140ms -------------------------------------- */
+  .mh-mobile-nav { transform-origin: top; }
+  @media (prefers-reduced-motion: no-preference) {
+    .mh-mobile-nav[data-state="open"] { animation: mh-menu-in 180ms var(--ease-out) both; }
+    .mh-mobile-nav[data-state="closing"] { animation: mh-menu-out 140ms ease-in both; }
+  }
+  @keyframes mh-menu-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes mh-menu-out {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-4px); }
+  }
+
+  /* Form fields: 16px, 48px min, persistent labels in markup ----------- */
   .mh-input {
     min-height: 3rem;
     width: 100%;
     border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-md);
-    background: var(--color-surface);
-    padding: 0.75rem 0.875rem;
+    background: #fff;
+    padding: 0.6875rem 0.875rem;
     font-size: 1rem;
-    line-height: 1.5;
+    line-height: 1.5rem;
     color: var(--color-ink);
+    transition: border-color 150ms ease;
+  }
+  .mh-input:hover { border-color: var(--color-body); }
+  .mh-input:focus { border-color: var(--color-brand-dark); }
+  .mh-input[aria-invalid="true"] { border-color: var(--color-error); border-width: 2px; }
+  .mh-input:disabled {
+    background: var(--color-paper-deep);
+    color: var(--color-body);
+    cursor: not-allowed;
   }
 
-  .mh-input:focus {
-    border-color: var(--color-brand-dark);
+  .mh-note {
+    border-left: 3px solid var(--color-brand);
+    padding: 0.25rem 0 0.25rem 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    color: var(--color-body);
+    max-width: 62ch;
   }
 
   /* Footer / mobile bar -------------------------------------------------- */
-
-  /* Reserve exactly the fixed bar's height inside the (dark) footer so the
-     bar never covers footer content and no paper strip shows at page end.
-     With this in place the App wrapper's pb-14 is redundant. */
   @media (max-width: 63.999rem) {
     .mh-footer {
       padding-bottom: calc(var(--mobile-bar-height) + env(safe-area-inset-bottom, 0px));
     }
   }
-
   .mh-mobile-bar {
     padding-bottom: env(safe-area-inset-bottom, 0px);
     box-shadow: var(--shadow-bar);
-    transition:
-      transform 200ms ease,
-      visibility 200ms ease;
+    transition: transform 180ms var(--ease-out), visibility 180ms ease;
   }
-
-  /* While a form field is focused (on-screen keyboard up), get the fixed
-     bar out of the way of the enquiry form. */
+  @media (max-width: 15rem) {
+    .mh-mobile-bar a, .mh-mobile-bar button { font-size: 0.8125rem; white-space: nowrap; }
+    .mh-mobile-bar svg { display: none; }
+  }
   @media (max-width: 63.999rem) {
+    body:has(#mobile-nav) .mh-mobile-bar {
+      transform: translateY(110%);
+      visibility: hidden;
+    }
     body:has(input:focus, textarea:focus, select:focus) .mh-mobile-bar {
       transform: translateY(110%);
       visibility: hidden;
     }
   }
+}
+
+/* Reduced motion: disable transforms/reveals, keep colour feedback ------ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+  .mh-btn:active, .mh-icon-link:active { transform: none !important; }
+  .mh-package-card:hover .mh-package-card__media img,
+  .mh-hero-media img,
+  .mh-route::before { transform: none !important; }
+  .mh-arrow-link:hover .mh-arrow,
+  .mh-home-fare-link:hover .mh-arrow { transform: none !important; }
 }

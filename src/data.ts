@@ -13,6 +13,10 @@ export function inr(n: number): string {
   return '₹' + n.toLocaleString('en-IN');
 }
 
+export function enquireMessage(trip: string): string {
+  return `Hello ${BUSINESS}, I would like to enquire about ${trip}. Please confirm availability and the total fare, including any additional charges.`;
+}
+
 export interface Photo {
   src: string;
   /** Intrinsic width of the Wikimedia thumbnail in src (height varies by file). */
@@ -260,6 +264,11 @@ export const hireTable: { days: number; prices: number[] }[] = [
 export interface PackageInfo {
   slug: string;
   name: string;
+  heading: string;
+  subtitle?: string;
+  start: string;
+  summary: string;
+  charges: string;
   duration: string;
   photo: Photo;
   fromPrice?: number;
@@ -273,10 +282,15 @@ export const packages: PackageInfo[] = [
   {
     slug: 'one-day-mysore',
     name: 'One-day Mysore trip from Bangalore',
+    heading: 'One-day Mysore trip from Bangalore',
+    start: 'Bangalore',
+    summary:
+      'Srirangapatna on the way in, then Mysore Palace, Chamundi Hills, the zoo and KRS Dam before the drive back to Bangalore.',
+    charges: 'Ask which charges are included in the fare for your travel date.',
     duration: '1 day, Bangalore to Bangalore',
     photo: photos.mysorePalace,
     fromPrice: 6000,
-    priceNote: 'Quoted as all include. Confirm on WhatsApp what the price covers for your date.',
+    priceNote: 'Ask which charges are included in the fare for your travel date.',
     places: [
       'Sri Ranganathaswamy Temple, Srirangapatna',
       "Tipu Sultan's Summer Palace",
@@ -297,11 +311,18 @@ export const packages: PackageInfo[] = [
   },
   {
     slug: 'coorg',
-    name: 'Coorg trip from Bangalore',
+    name: 'Coorg cab packages from Bangalore',
+    heading: 'Coorg cab packages from Bangalore',
+    start: 'Bangalore return; Mysore pickup on enquiry',
+    summary:
+      'Choose a two-day or three-day Bangalore return trip to Coorg. You arrange your stay separately. The quoted fare covers the vehicle and driver.',
+    charges:
+      'Fares shown are for the Bangalore return trip. Toll and parking are separate. Ask for the fare for a Mysore pickup.',
     duration: '2 or 3 days, Bangalore to Bangalore',
     photo: photos.abbeyFalls,
     fromPrice: 8000,
-    priceNote: 'Toll and parking separate.',
+    priceNote:
+      'Fares shown are for the Bangalore return trip. Toll and parking are separate. Ask for the fare for a Mysore pickup.',
     places: [
       'Golden Temple, Bylakuppe',
       'Nisargadhama',
@@ -320,15 +341,20 @@ export const packages: PackageInfo[] = [
       { vehicle: 'Innova Crysta', options: [{ label: '2 days', price: 11800 }, { label: '3 days', price: 17700 }] },
       { vehicle: 'Tempo Traveller', options: [{ label: '2 days', price: 14400 }, { label: '3 days', price: 22000 }] },
     ],
-    note: 'You can start this trip from Bangalore or Mysore. Stay is arranged by you; the vehicle prices listed for this package are for the vehicle and driver.',
+    note: 'The standard trip runs Bangalore to Bangalore. A Mysore pickup may be possible; ask for its fare when you enquire. Stay is arranged by you; the vehicle prices listed for this package are for the vehicle and driver.',
   },
   {
     slug: 'chikmagalur',
-    name: 'Chikmagalur trip from Bangalore',
+    name: 'Chikmagalur cab packages from Bangalore',
+    heading: 'Chikmagalur cab packages from Bangalore',
+    start: 'Bangalore',
+    summary:
+      'Shravanabelagola and Belavadi on day 1, the Mullayanagiri and Baba Budangiri side on day 2, and a choice of two routes on day 3.',
+    charges: 'Toll and parking are separate from the fare.',
     duration: '3-day itinerary, Bangalore to Bangalore',
     photo: photos.mullayanagiri,
     fromPrice: 8000,
-    priceNote: 'Vehicle prices are the same as Coorg. Toll and parking separate.',
+    priceNote: 'Toll and parking are separate from the fare.',
     places: [
       'Day 1: Shravanabelagola, Belavadi Veera Narayana Temple, reach Chikmagalur homestay',
       'Day 2: Mullayanagiri Peak, Seethalayyanagiri, Baba Budangiri, Manikyadhara Falls, Jhari Falls by local jeep, coffee plantation, Hirekolale Lake',
@@ -345,11 +371,16 @@ export const packages: PackageInfo[] = [
   },
   {
     slug: 'goa',
-    name: 'Goa trip from Bangalore',
+    name: 'Goa cab packages from Bangalore',
+    heading: 'Goa cab packages from Bangalore',
+    start: 'Bangalore',
+    summary:
+      'Tell us which part of Goa you are staying in and the places you want covered. The route for each day is fixed on WhatsApp before you travel.',
+    charges: 'Toll and parking are separate from the fare.',
     duration: '3 or 5 days, Bangalore to Bangalore',
     photo: photos.goa,
     fromPrice: 19500,
-    priceNote: 'Toll and parking separate.',
+    priceNote: 'Toll and parking are separate from the fare.',
     priceRows: [
       { vehicle: 'Sedan', options: [{ label: '3 days', price: 19500 }, { label: '5 days', price: 27500 }] },
       { vehicle: 'Maruti Ertiga', options: [{ label: '3 days', price: 25500 }, { label: '5 days', price: 33600 }] },
@@ -359,10 +390,14 @@ export const packages: PackageInfo[] = [
   },
   {
     slug: 'nandi-hills-isha',
-    name: 'One-day Nandi Hills and Isha Foundation trip',
+    name: 'One-day Nandi Hills and Isha Foundation trip from Bangalore',
+    heading: 'One-day Nandi Hills and Isha Foundation trip from Bangalore',
+    start: 'Bangalore',
+    summary: 'Start early for Nandi Hills, then cover the temples and the museum on the way back.',
+    charges: 'Send your date, pickup point and group size on WhatsApp for a quote.',
     duration: '1 day round trip from Bangalore',
     photo: photos.nandiHills,
-    priceNote: 'Price on enquiry. Message your date and group size on WhatsApp.',
+    priceNote: 'Send your date, pickup point and group size on WhatsApp for a quote.',
     places: [
       'Nandi Hills',
       'Isha Foundation',
@@ -375,10 +410,16 @@ export const packages: PackageInfo[] = [
   },
   {
     slug: 'mysore-waterfalls',
-    name: 'Mysore one-day trip: Gaganachukki, Barachukki and Talakadu',
+    name: 'Waterfalls day trip from Mysore',
+    heading: 'Waterfalls day trip from Mysore',
+    subtitle: 'Gaganachukki, Barachukki and Talakadu',
+    start: 'Mysore side',
+    summary:
+      'The Shivanasamudra falls and the temple towns along the Kaveri, instead of the palace and zoo circuit.',
+    charges: 'Send your date, pickup point and group size on WhatsApp for a quote.',
     duration: '1 day, Mysore side',
     photo: photos.gaganachukki,
-    priceNote: 'Price on enquiry. Message your date and group size on WhatsApp.',
+    priceNote: 'Send your date, pickup point and group size on WhatsApp for a quote.',
     places: [
       'Gaganachukki Falls',
       'Barachukki Falls',
@@ -466,26 +507,30 @@ export const fleet = [
 export const faqs = [
   {
     q: 'Are toll and parking included in the package price?',
-    a: 'For Coorg, Chikmagalur, Goa and the 2 to 10 day vehicle hire, toll and parking are separate and paid over the vehicle price. The one-day Mysore trip is quoted as all include; confirm on WhatsApp what it covers for your date before you book.',
+    a: 'For Coorg, Chikmagalur, Goa and the 2 to 10 day vehicle hire, toll and parking are separate from the fare. For the one-day Mysore trip, ask which charges are included in the fare for your travel date. For the Nandi Hills and waterfalls day trips, send your date, pickup point and group size on WhatsApp for a quote, including any additional charges.',
   },
   {
     q: 'What is driver bata, and is it extra?',
     a: 'Driver bata is the driver allowance for food and stay on multi-day trips. On the 2 to 10 day vehicle hire it is charged separate from the vehicle price. Ask for the bata amount for your trip when you enquire, so the full cost is clear before you start.',
   },
   {
-    q: 'Do packages start and end in Bangalore?',
-    a: 'Yes. Package trips run Bangalore to Bangalore. You can also start from Mysore, so say so in your message if that is your starting point.',
+    q: 'Where do package trips start?',
+    a: 'Most package trips run Bangalore to Bangalore. Local packages are available in Bangalore and Mysore. The standard Coorg fares are for the Bangalore return trip; a Mysore pickup may be possible, so ask for its fare rather than assuming the same price. The waterfalls day trip starts on the Mysore side. Mention your starting city in your message.',
   },
   {
     q: 'How do I book?',
-    a: 'Call or message on WhatsApp with the trip, your date, pickup point and how many people are travelling. The vehicle and price are confirmed in that conversation. There is no online payment step on this website.',
+    a: `Call or message ${PHONE_DISPLAY} on WhatsApp with the trip, your travel date, pickup location and how many people are travelling. The vehicle and total fare are confirmed in that conversation. There is no online payment step on this website.`,
   },
   {
     q: 'What does the Bangalore airport cab cost?',
-    a: 'Airport pickup and drop is ₹1,500 by Sedan, ₹2,500 by Maruti Ertiga and ₹3,000 by Innova Crysta. Share your flight time and pickup or drop point on WhatsApp and the cab is arranged for that time.',
+    a: `Airport pickup and drop is ${inr(airportPrices[0].price)} by Sedan, ${inr(airportPrices[1].price)} by Maruti Ertiga and ${inr(airportPrices[2].price)} by Innova Crysta, per vehicle. A Tempo Traveller airport fare is given on enquiry. Share your flight time, terminal and pickup or drop location on WhatsApp to check availability.`,
+  },
+  {
+    q: 'What are the local package fares?',
+    a: `Local packages are 4 hours / 40 km, 6 hours / 60 km and 8 hours / 80 km, starting from ${inr(localSlabs[0].rows[0].price)} for a Sedan. Extra kilometres and extra hours are charged at the rates shown with each vehicle on the local packages page. Innova Crysta is listed for 8 hours / 80 km; ask on WhatsApp for other Innova Crysta packages and its extra charges.`,
   },
   {
     q: 'Which vehicle should a family or group take?',
-    a: 'A Sedan suits a couple or small family. The Ertiga gives a family an extra row of seats. The Innova Crysta is the comfortable pick for hill roads and long days. Groups travelling together take the Tempo Traveller. Tell us your group size and we will say which vehicle fits.',
+    a: 'A Sedan suits a couple or a small family. Families who want more room often take the Maruti Ertiga. The Innova Crysta suits hill roads and long days, and groups travelling together take the Tempo Traveller. Tell us your group size and we will confirm which vehicle fits.',
   },
 ];

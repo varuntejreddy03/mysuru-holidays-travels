@@ -56,10 +56,12 @@ export const routes: RouteMeta[] = [
     title: base(pkg.name),
     description:
       pkg.slug === 'coorg'
-        ? `Coorg cab package from Bangalore for 2 or 3 days, vehicle prices from ₹8,000. Toll and parking separate. Book on WhatsApp ${PHONE_DISPLAY}.`
+        ? `Coorg cab packages from Bangalore for 2 or 3 days, Bangalore return vehicle prices from ₹8,000. Toll and parking separate. Ask for the fare for a Mysore pickup. Book on WhatsApp ${PHONE_DISPLAY}.`
         : `${pkg.name}. ${pkg.duration}. ${
-      pkg.fromPrice ? `Vehicle prices from ₹${pkg.fromPrice.toLocaleString('en-IN')}.` : 'Price on enquiry.'
-      } ${pkg.priceNote} Book on WhatsApp ${PHONE_DISPLAY}.`,
+      pkg.fromPrice
+        ? `Vehicle prices from ₹${pkg.fromPrice.toLocaleString('en-IN')}. ${pkg.priceNote}`
+        : 'Price on enquiry — send your date, pickup point and group size for a quote.'
+      } Book on WhatsApp ${PHONE_DISPLAY}.`,
     breadcrumb: [
       { href: '/packages', label: 'Packages' },
       { href: `/packages/${pkg.slug}`, label: pkg.name },
@@ -145,7 +147,7 @@ export default function App({ path }: { path: string }) {
     <div className="flex min-h-screen flex-col">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-ink focus:underline focus:outline-none focus:ring-2 focus:ring-brand"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:inline-flex focus:min-h-12 focus:items-center focus:rounded-md focus:bg-white focus:px-4 focus:font-semibold focus:text-ink focus:underline"
       >
         Skip to main content
       </a>
@@ -154,7 +156,7 @@ export default function App({ path }: { path: string }) {
         {pageFor(clean)}
       </main>
       <Footer />
-      <MobileBar />
+      <MobileBar path={clean} />
     </div>
   );
 }
