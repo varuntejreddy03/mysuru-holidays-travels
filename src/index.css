@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Mysuru Holidays Travels — V3 design tokens (Roles A + F)
+   Mysuru Holidays Travels — Design tokens
    Karnataka travel guide + typeset cab tariff.
    Colour contrast (WCAG, computed):
      ink #201B17      15.9:1 ivory · 17.1:1 white
@@ -31,8 +31,8 @@
   --color-wa-active: #0a4528;
   --color-error: #b42318;
 
-  --font-display: "Fraunces", "Fraunces Fallback", Georgia, "Times New Roman", serif;
-  --font-sans: "Public Sans", "Public Sans Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --radius-sm: 0.5rem;
   --radius-md: 0.625rem; /* buttons 10px */
@@ -50,24 +50,6 @@
   --text-base--line-height: 1.5625rem;
   --text-lg: 1rem;
   --text-lg--line-height: 1.5625rem;
-}
-
-/* Metric-compatible fallbacks so swap does not shift the fare baseline. */
-@font-face {
-  font-family: "Fraunces Fallback";
-  src: local("Georgia");
-  size-adjust: 102%;
-  ascent-override: 92%;
-  descent-override: 24%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "Public Sans Fallback";
-  src: local("Arial"), local("Helvetica Neue");
-  size-adjust: 101%;
-  ascent-override: 94%;
-  descent-override: 24%;
-  line-gap-override: 0%;
 }
 
 :root {
@@ -142,9 +124,9 @@
   .mh-h1 {
     font-family: var(--font-display);
     font-size: 2.125rem; /* 34 */
-    font-weight: 580;
+    font-weight: 760;
     line-height: 2.3125rem; /* 37 */
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
     font-optical-sizing: auto;
   }
   @media (max-width: 22.5rem) {
@@ -159,9 +141,9 @@
   .mh-h2 {
     font-family: var(--font-display);
     font-size: 1.6875rem; /* 27 */
-    font-weight: 580;
+    font-weight: 760;
     line-height: 1.9375rem; /* 31 */
-    letter-spacing: -0.018em;
+    letter-spacing: -0.015em;
     font-optical-sizing: auto;
   }
   @media (min-width: 64rem) {
@@ -170,9 +152,9 @@
   .mh-card-title {
     font-family: var(--font-display);
     font-size: 1.375rem; /* 22 */
-    font-weight: 580;
+    font-weight: 760;
     line-height: 1.625rem; /* 26 */
-    letter-spacing: -0.012em;
+    letter-spacing: -0.01em;
     font-optical-sizing: auto;
   }
   .mh-kicker {
@@ -476,7 +458,7 @@
   }
   .mh-fare-row + .mh-fare-row { border-top: 1px solid var(--color-line); }
 
-  /* Home fare rows: route-line underline motif, tappable ---------------- */
+  /* Home fare rows */
   .mh-home-fare-link {
     display: flex;
     min-height: 3.5rem;
@@ -492,31 +474,10 @@
   .mh-home-fare-link:hover { color: var(--color-brand-darker); }
   .mh-home-fare-label {
     position: relative;
-    padding-bottom: 0.4375rem;
+
     font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1.25rem;
-  }
-  .mh-home-fare-label::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0.1875rem;
-    height: 1px;
-    background: var(--color-brand);
-    opacity: 0.65;
-  }
-  .mh-home-fare-label::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 5px;
-    height: 5px;
-    border-radius: 999px;
-    background: var(--color-brand-dark);
-    box-shadow: calc(100% + 0px) 0 0 transparent;
   }
   .mh-home-fare-link .mh-arrow {
     flex-shrink: 0;
@@ -679,3 +640,207 @@
   .mh-arrow-link:hover .mh-arrow,
   .mh-home-fare-link:hover .mh-arrow { transform: none !important; }
 }
+/* artstudio.co.in pairing — Bricolage Grotesque + Nunito.
+   latin-ext subsets carry the rupee sign (U+20B9). */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+  font-weight: 500 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-grotesque-latin-ext.woff2") format("woff2");
+  font-weight: 500 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("/fonts/nunito-latin.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("/fonts/nunito-latin-ext.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@layer components {
+  .mh-welcome .mh-kicker {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+  }
+  .mh-welcome .mh-kicker::before {
+    content: "";
+    width: 1.75rem;
+    height: 2px;
+    background: var(--color-brand);
+    transform-origin: left;
+  }
+  .mh-welcome { padding-block: clamp(1.5rem, 4vw, 3.5rem); }
+  .mh-intro { display: grid; gap: 1.25rem; align-items: center; }
+  .mh-welcome .mh-h1 {
+    font-size: clamp(1.875rem, 9.6vw, 4rem);
+    font-weight: 760;
+    line-height: 1.1;
+    margin-block: .875rem 1rem;
+    letter-spacing: -.025em;
+  }
+  .mh-welcome .mh-h1 span { display: block; }
+  .mh-welcome .mh-h1 strong { color: #b3440c; font-weight: inherit; white-space: nowrap; }
+  .mh-welcome .mh-lead { max-width: 48ch; font-size: 1.0625rem; line-height: 1.5; }
+  .mh-airport-art { position: relative; overflow: hidden; border-radius: 1.375rem; background: var(--color-paper-deep); }
+  .mh-terminal { width: 100%; height: auto; display: block; transform-origin: 50% 70%; }
+  .mh-airliner {
+    position: absolute;
+    width: 17%;
+    height: auto;
+    top: 15%;
+    left: 29%;
+    opacity: .92;
+    pointer-events: none;
+  }
+  .mh-motion-toggle {
+    display: none;
+    position: absolute;
+    right: .75rem;
+    bottom: .75rem;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: white;
+    background: rgb(15 25 33 / .74);
+    border: 1px solid rgb(255 255 255 / .55);
+  }
+  .mh-motion-toggle:focus-visible { outline-color: white; box-shadow: 0 0 0 6px #201b17; }
+  .mh-motion-toggle:hover { background: #172531; }
+  .mh-quick-fares { margin-top: 1.25rem; border-block: 1px solid var(--color-line); }
+  .mh-quick-fares li + li { border-top: 1px solid var(--color-line); }
+  @media (min-width: 64rem) {
+    .mh-intro { grid-template-columns: 47fr 53fr; gap: 2rem; }
+    .mh-welcome .mh-h1 { font-size: clamp(3rem, 4.65vw, 3.6rem); }
+    .mh-welcome .mh-lead { font-size: 1.125rem; }
+    .mh-quick-fares {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      margin-top: 2.25rem;
+      padding-block: 1.25rem;
+    }
+    .mh-quick-fares li { padding-inline: 1.25rem; }
+    .mh-quick-fares li:first-child { padding-left: 0; }
+    .mh-quick-fares li:last-child { padding-right: 0; }
+    .mh-quick-fares li + li { border-top: 0; border-left: 1px solid var(--color-line); }
+    .mh-quick-fares .mh-home-fare-link { padding: 0; min-height: 3rem; }
+    .mh-quick-fares .mh-home-fare-label { gap: .5rem; }
+    .mh-quick-fares .mh-fare-amount { font-size: 1.25rem; }
+  }
+  .mh-home-fare-label { display: flex; gap: .75rem; align-items: center; }
+  .mh-home-fare-label svg { color: var(--color-brand-dark); flex-shrink: 0; }
+  .mh-home-fare-link { flex-wrap: nowrap; column-gap: .5rem; }
+  @media (max-width: 24rem) {
+    .mh-home-fare-label { font-size: .875rem; gap: .45rem; }
+    .mh-home-fare-link .mh-fare-amount { font-size: 1.125rem; }
+    .mh-home-fare-link .mh-arrow { display: none; }
+  }
+  .mh-trip-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .mh-trip-filter button {
+    font-weight: 600;
+    font-size: .9375rem;
+    padding: .5rem clamp(.55rem, 2vw, 1.25rem);
+    min-height: 48px;
+    cursor: pointer;
+  }
+  .mh-trip-filter button[aria-pressed=true] { color: var(--color-brand-dark); }
+  .mh-trip-filter button, nav[aria-label="Main"] a:not(.mh-btn) { position: relative; }
+  .mh-trip-filter button::after, nav[aria-label="Main"] a:not(.mh-btn)::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: var(--color-brand);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 220ms var(--ease-out);
+  }
+  .mh-trip-filter button:is(:hover,:focus-visible,[aria-pressed=true])::after,
+  nav[aria-label="Main"] a:not([aria-current]):is(:hover,:focus-visible)::after { transform: scaleX(1); }
+  .mh-package-card {
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 14px rgb(62 40 20 / .04);
+    transition: box-shadow 240ms ease, border-color 240ms ease;
+  }
+  .mh-package-card:focus-within, .mh-package-card:hover {
+    border-color: #c7af95;
+    box-shadow: 0 10px 28px rgb(62 40 20 / .095);
+  }
+  .mh-package-card > .mh-route-detail { color: var(--color-brand-dark); font-weight: 600; }
+  .mh-package-card .mh-card-title a:hover { color: var(--color-brand-dark); }
+  .mh-package-card .mh-card-title { font-size: 1.5rem; line-height: 1.14; }
+  .mh-fare-table tbody tr { transition: background-color 160ms ease; }
+  .mh-fare-table tbody tr:hover { background-color: #fff6e7; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mh-welcome .mh-kicker::before { animation: mh-draw 520ms var(--ease-out); }
+  .mh-welcome .mh-h1 span { animation: mh-headline 620ms var(--ease-out) backwards; }
+  .mh-welcome .mh-h1 span + span { animation-delay: 85ms; }
+  .mh-welcome .mh-lead { animation: mh-arrive 650ms var(--ease-out); }
+  .mh-terminal { animation: mh-camera 9s ease-in-out -3s infinite; }
+  .mh-airliner { animation: mh-takeoff 9s linear -3s infinite; }
+  .mh-motion-toggle { display: grid; }
+  .mh-airport-art[data-paused="true"] img { animation-play-state: paused; }
+  .mh-package-card, .mh-destination-card {
+    animation: mh-arrive 420ms var(--ease-out) backwards;
+  }
+  .mh-package-card:nth-child(3n+2) { animation-delay: 65ms; }
+  .mh-package-card:nth-child(3n) { animation-delay: 130ms; }
+  .mh-btn svg { transition: transform 220ms var(--ease-out); }
+  .mh-btn:is(:hover,:focus-visible) svg { transform: rotate(-9deg) scale(1.1); }
+  @supports (animation-timeline: view()) {
+    .mh-destination-card, .mh-package-card {
+      animation: mh-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 28%;
+    }
+  }
+}
+@keyframes mh-draw { from { transform: scaleX(0); } }
+@keyframes mh-arrive { from { transform: translateY(12px); opacity: .78; } }
+@keyframes mh-headline {
+  from { transform: translateY(.32em); opacity: .72; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes mh-camera {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+@keyframes mh-takeoff {
+  from { transform: translate(-290%, 145%) scale(.8); }
+  to { transform: translate(450%, -245%) scale(1.12); }
+}
+
+.mh-landscape { display: block; }
+.mh-package-card__media .mh-landscape,
+.mh-destination-card .mh-landscape { width: 100%; aspect-ratio: 16 / 9; }
+@media (prefers-reduced-motion: no-preference) {
+  .mh-flight { animation: mh-journey 1.6s ease-out; }
+}
+@keyframes mh-journey { from { stroke-dashoffset: 40; } }

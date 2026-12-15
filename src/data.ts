@@ -270,6 +270,7 @@ export interface PackageInfo {
   summary: string;
   charges: string;
   duration: string;
+  tripLength: 'Day trips' | 'Multi-day';
   photo: Photo;
   fromPrice?: number;
   priceNote: string;
@@ -288,6 +289,7 @@ export const packages: PackageInfo[] = [
       'Srirangapatna on the way in, then Mysore Palace, Chamundi Hills, the zoo and KRS Dam before the drive back to Bangalore.',
     charges: 'Ask which charges are included in the fare for your travel date.',
     duration: '1 day, Bangalore to Bangalore',
+    tripLength: 'Day trips',
     photo: photos.mysorePalace,
     fromPrice: 6000,
     priceNote: 'Ask which charges are included in the fare for your travel date.',
@@ -319,6 +321,7 @@ export const packages: PackageInfo[] = [
     charges:
       'Fares shown are for the Bangalore return trip. Toll and parking are separate. Ask for the fare for a Mysore pickup.',
     duration: '2 or 3 days, Bangalore to Bangalore',
+    tripLength: 'Multi-day',
     photo: photos.abbeyFalls,
     fromPrice: 8000,
     priceNote:
@@ -352,6 +355,7 @@ export const packages: PackageInfo[] = [
       'Shravanabelagola and Belavadi on day 1, the Mullayanagiri and Baba Budangiri side on day 2, and a choice of two routes on day 3.',
     charges: 'Toll and parking are separate from the fare.',
     duration: '3-day itinerary, Bangalore to Bangalore',
+    tripLength: 'Multi-day',
     photo: photos.mullayanagiri,
     fromPrice: 8000,
     priceNote: 'Toll and parking are separate from the fare.',
@@ -378,6 +382,7 @@ export const packages: PackageInfo[] = [
       'Tell us which part of Goa you are staying in and the places you want covered. The route for each day is fixed on WhatsApp before you travel.',
     charges: 'Toll and parking are separate from the fare.',
     duration: '3 or 5 days, Bangalore to Bangalore',
+    tripLength: 'Multi-day',
     photo: photos.goa,
     fromPrice: 19500,
     priceNote: 'Toll and parking are separate from the fare.',
@@ -396,6 +401,7 @@ export const packages: PackageInfo[] = [
     summary: 'Start early for Nandi Hills, then cover the temples and the museum on the way back.',
     charges: 'Send your date, pickup point and group size on WhatsApp for a quote.',
     duration: '1 day round trip from Bangalore',
+    tripLength: 'Day trips',
     photo: photos.nandiHills,
     priceNote: 'Send your date, pickup point and group size on WhatsApp for a quote.',
     places: [
@@ -418,6 +424,7 @@ export const packages: PackageInfo[] = [
       'The Shivanasamudra falls and the temple towns along the Kaveri, instead of the palace and zoo circuit.',
     charges: 'Send your date, pickup point and group size on WhatsApp for a quote.',
     duration: '1 day, Mysore side',
+    tripLength: 'Day trips',
     photo: photos.gaganachukki,
     priceNote: 'Send your date, pickup point and group size on WhatsApp for a quote.',
     places: [
