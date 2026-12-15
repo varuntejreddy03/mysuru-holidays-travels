@@ -706,6 +706,50 @@ export function HomePage() {
           <ArrowLink href="/reels">Watch all trip reels</ArrowLink>
         </p>
       </Section>
+      {/* 8. Payment */}
+      <Section
+        kicker="UPI payment"
+        title="Pay by UPI QR"
+        intro="Already agreed your fare on WhatsApp? Scan the PhonePe QR, pay, then send us the UTR number so we can match your payment."
+      >
+        <div className="grid items-center gap-8 rounded-[24px] border border-line bg-white p-6 shadow-[0_10px_30px_rgb(32_27_23/0.08)] sm:p-8 md:grid-cols-[240px_1fr] lg:gap-12">
+          <figure className="mx-auto w-full max-w-[240px] text-center">
+            <img
+              src="/images/upi-qr.png"
+              alt="PhonePe UPI QR code to pay SUNIL M K"
+              width={648}
+              height={1026}
+              loading="lazy"
+              className="h-auto w-full rounded-[16px] border border-line"
+            />
+            <figcaption className="mt-3 text-[15px] font-semibold">
+              Scan &amp; pay — SUNIL M K
+            </figcaption>
+          </figure>
+          <div>
+            <ol className="grid gap-3 sm:grid-cols-2">
+              {[
+                ['1. Scan', 'Open PhonePe or any UPI app and scan the QR. Check the payee shows SUNIL M K.'],
+                ['2. Pay', 'Pay the amount agreed for your trip on WhatsApp.'],
+                ['3. Enter UTR', 'Note the 12-character UTR / reference number from your payment app.'],
+                ['4. Send on WhatsApp', 'Send the amount, your name, trip and UTR to us on WhatsApp.'],
+              ].map(([head, body]) => (
+                <li key={head} className="rounded-[16px] bg-paper p-4">
+                  <p className="font-display text-[17px] font-bold text-brand-dark">{head}</p>
+                  <p className="mt-1 text-[15px] leading-6">{body}</p>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <ArrowLink href="/payment">Pay / enter UTR</ArrowLink>
+              <WaButton
+                message={`Hello ${BUSINESS}, I have made a payment. My amount, name, trip and UTR number are:`}
+                label="Send UTR on WhatsApp"
+              />
+            </div>
+          </div>
+        </div>
+      </Section>
     </>
   );
 }

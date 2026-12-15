@@ -189,6 +189,8 @@ const NAV = [
   { href: '/packages', label: 'Packages' },
   { href: '/destinations', label: 'Destinations' },
   { href: '/fleet', label: 'Vehicles & hire' },
+  { href: '/reels', label: 'Trip reels' },
+  { href: '/payment', label: 'Payment' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
 ];
@@ -243,7 +245,7 @@ export function Header({ path }: { path: string }) {
         }
       }
     };
-    const desktop = window.matchMedia('(min-width: 64rem)');
+    const desktop = window.matchMedia('(min-width: 80rem)');
     const onResize = () => {
       if (desktop.matches) setMenu('closed');
     };
@@ -269,7 +271,7 @@ export function Header({ path }: { path: string }) {
         >
           <img src="/logo.svg" alt="" className="h-11 w-auto sm:h-12" width={992} height={431} />
         </a>
-        <nav className="hidden items-center gap-2.5 xl:gap-5 lg:flex" aria-label="Main">
+        <nav className="hidden items-center gap-2 xl:gap-3.5 xl:flex" aria-label="Main">
           {NAV.map((item) => {
             const active = isActive(path, item.href);
             return (
@@ -277,7 +279,7 @@ export function Header({ path }: { path: string }) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={`group relative inline-flex min-h-12 items-center whitespace-nowrap rounded-md px-1 text-[15px] font-semibold leading-5 transition-colors duration-200 after:absolute after:inset-x-1 after:bottom-1.5 after:h-[2.5px] after:origin-left after:rounded-full after:transition-transform after:duration-300 after:ease-out hover:text-brand-darker focus-visible:outline-offset-1 focus-visible:after:scale-x-100 motion-reduce:after:transition-none ${
+                className={`group relative inline-flex min-h-12 items-center whitespace-nowrap rounded-md px-0.5 text-[14px] font-semibold leading-5 xl:text-[15px] transition-colors duration-200 after:absolute after:inset-x-1 after:bottom-1.5 after:h-[2.5px] after:origin-left after:rounded-full after:transition-transform after:duration-300 after:ease-out hover:text-brand-darker focus-visible:outline-offset-1 focus-visible:after:scale-x-100 motion-reduce:after:transition-none ${
                   active
                     ? 'text-brand-dark after:scale-x-100 after:bg-brand'
                     : 'text-ink after:scale-x-0 after:bg-brand-dark hover:after:scale-x-100'
@@ -300,7 +302,7 @@ export function Header({ path }: { path: string }) {
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
-          className="mh-icon-link min-h-12 min-w-12 rounded-[13px] border border-line-strong bg-white focus-visible:outline-offset-2 lg:hidden"
+          className="mh-icon-link min-h-12 min-w-12 rounded-[13px] border border-line-strong bg-white focus-visible:outline-offset-2 xl:hidden"
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className={`transition-transform duration-200 ease-out motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}>
             {open ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -312,7 +314,7 @@ export function Header({ path }: { path: string }) {
           ref={navRef}
           id="mobile-nav"
           data-state={open ? 'open' : 'closing'}
-          className="mh-mobile-nav max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line bg-white shadow-[0_18px_32px_rgb(32_27_23/0.10)] lg:hidden"
+          className="mh-mobile-nav max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line bg-white shadow-[0_18px_32px_rgb(32_27_23/0.10)] xl:hidden"
           aria-label="Mobile"
         >
           <div className="mh-container pb-5 pt-1">
