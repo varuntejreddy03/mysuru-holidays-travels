@@ -5,6 +5,7 @@ import {
   PHONE_TEL,
   VEHICLES,
   airportPrices,
+  clientGalleries,
   destinations,
   enquireMessage,
   enquireOnlyDomestic,
@@ -1290,6 +1291,30 @@ export function PackagePage({ pkg }: { pkg: PackageInfo }) {
             Places covered depend on the number of days and time available. The final list for
             your trip is confirmed on WhatsApp before you travel.
           </p>
+        </Section>
+      )}
+
+
+      {clientGalleries[pkg.slug] && (
+        <Section title="Places in pictures">
+          <p className="mh-support mb-5 max-w-[62ch]">
+            Photos and posters shared by Mysuru Holidays Travels for this trip.
+          </p>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+            {clientGalleries[pkg.slug].map((photo) => (
+              <figure key={photo.src} className="overflow-hidden rounded-[16px] border border-line bg-white">
+                <TravelImage
+                  src={photo.src}
+                  alt={photo.alt}
+                  width={photo.width}
+                  height={photo.height}
+                  loading="lazy"
+                  className={`aspect-[4/3] h-auto w-full ${photo.fit === 'contain' ? 'object-contain bg-[#faf6ef]' : 'object-cover'}`}
+                />
+                <figcaption className="px-3 py-2 text-[13px] leading-5 text-body">{photo.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
         </Section>
       )}
 

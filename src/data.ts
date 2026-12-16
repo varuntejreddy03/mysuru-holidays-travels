@@ -33,6 +33,8 @@ export interface Photo {
   filePage: string;
   /** True for AI-generated illustrative scenes served from public/images/ — never an actual/operator photo. */
   local?: boolean;
+  /** Gallery rendering: posters/collages use contain so text is not cropped. */
+  fit?: 'cover' | 'contain';
 }
 
 const W = 'https://upload.wikimedia.org/wikipedia/commons/thumb';
@@ -234,6 +236,69 @@ export const photos = {
   },
 } satisfies Record<string, Photo>;
 
+/** Client-supplied destination photos/posters (WhatsApp, Dec 2026), decoded at build time from .assets-b64/ into public/images/client/. */
+function clientPhoto(file: string, width: number, height: number, caption: string, fit: 'cover' | 'contain'): Photo {
+  return { src: `/images/client/${file}`, width, height, alt: caption, caption, filePage: '', local: true, fit };
+}
+export const clientGalleries: Record<string, Photo[]> = {
+  'one-day-mysore': [
+    clientPhoto('one-day-mysore-1.webp', 570, 640, "Chamundeshwari Temple, Chamundi Hills", 'cover'),
+    clientPhoto('one-day-mysore-2.webp', 884, 1200, "Top tourist places in Mysuru (client poster)", 'contain'),
+  ],
+  'coorg': [
+    clientPhoto('coorg-1.webp', 879, 1179, "Top tourist places in Kodagu / Coorg (client poster)", 'contain'),
+  ],
+  'ooty': [
+    clientPhoto('ooty-1.webp', 900, 1200, "Top places in Ooty (client poster)", 'contain'),
+  ],
+  'dharmasthala-kukke': [
+    clientPhoto('dharmasthala-kukke-1.webp', 999, 576, "Dharmasthala temple", 'cover'),
+    clientPhoto('dharmasthala-kukke-2.webp', 684, 1138, "Kukke Subramanya temple gopuram", 'cover'),
+    clientPhoto('dharmasthala-kukke-3.webp', 1000, 539, "Southadka Ganapathi temple bells", 'cover'),
+  ],
+  'wayanad': [
+    clientPhoto('wayanad-1.webp', 998, 647, "Wayanad places (client collage)", 'contain'),
+    clientPhoto('wayanad-2.webp', 982, 506, "Lake and green hills, Wayanad", 'cover'),
+    clientPhoto('wayanad-3.webp', 963, 929, "Glass bridge, Wayanad", 'cover'),
+    clientPhoto('wayanad-4.webp', 975, 553, "Boating in Wayanad", 'cover'),
+    clientPhoto('wayanad-5.webp', 613, 944, "Edakkal Caves side, Wayanad", 'cover'),
+    clientPhoto('wayanad-6.webp', 923, 512, "Bamboo rafting, Wayanad", 'cover'),
+    clientPhoto('wayanad-7.webp', 873, 1096, "Glass bridge viewpoint, Wayanad", 'cover'),
+    clientPhoto('wayanad-8.webp', 1000, 977, "Forest hairpin road, Wayanad side", 'cover'),
+  ],
+  'nandi-hills-isha': [
+    clientPhoto('nandi-hills-isha-1.webp', 701, 1022, "Adiyogi, Isha Foundation", 'cover'),
+    clientPhoto('nandi-hills-isha-2.webp', 563, 1158, "Nandi statue", 'cover'),
+    clientPhoto('nandi-hills-isha-3.webp', 982, 523, "Sunrise viewpoint, Nandi Hills", 'cover'),
+    clientPhoto('nandi-hills-isha-4.webp', 853, 1089, "Nandi Hills viewpoint", 'cover'),
+    clientPhoto('nandi-hills-isha-5.webp', 963, 502, "Clouds over Nandi Hills", 'cover'),
+    clientPhoto('nandi-hills-isha-6.webp', 957, 732, "Entrance arch, Nandi Hills side", 'cover'),
+  ],
+  'shimoga': [
+    clientPhoto('shimoga-1.webp', 832, 1200, "Temple gopuram, Shimoga side", 'cover'),
+    clientPhoto('shimoga-2.webp', 970, 582, "Hoysala-style temple, Shimoga side", 'cover'),
+    clientPhoto('shimoga-3.webp', 1000, 601, "Green hills, Shimoga side", 'cover'),
+    clientPhoto('shimoga-4.webp', 975, 432, "Shimoga places (client collage)", 'contain'),
+    clientPhoto('shimoga-5.webp', 1000, 956, "Temple, Shimoga side", 'cover'),
+    clientPhoto('shimoga-6.webp', 1000, 544, "Green hills, Shimoga side", 'cover'),
+    clientPhoto('shimoga-7.webp', 996, 925, "Viewpoint deck, Shimoga side", 'cover'),
+  ],
+  'udupi': [
+    clientPhoto('udupi-1.webp', 995, 610, "Udupi Sri Krishna Matha", 'cover'),
+    clientPhoto('udupi-2.webp', 990, 649, "Kaup lighthouse, Udupi side", 'cover'),
+    clientPhoto('udupi-3.webp', 924, 1065, "Coast near Udupi", 'cover'),
+    clientPhoto('udupi-4.webp', 919, 1015, "Udupi places (client collage)", 'contain'),
+    clientPhoto('udupi-5.webp', 1000, 629, "Rocky beach, Udupi side", 'cover'),
+  ],
+  'tirupati': [
+    clientPhoto('tirupati-1.webp', 1000, 652, "Tirumala temple, Tirupati", 'cover'),
+    clientPhoto('tirupati-2.webp', 704, 1144, "Lord Venkateswara (client poster)", 'contain'),
+    clientPhoto('tirupati-3.webp', 870, 1109, "Temple gopuram, Tirupati side", 'cover'),
+    clientPhoto('tirupati-4.webp', 1000, 580, "Hanuman statue, Tirupati side", 'cover'),
+    clientPhoto('tirupati-5.webp', 962, 307, "Tirupati places (client collage)", 'contain'),
+  ],
+};
+
 export const VEHICLES = ['Sedan', 'Maruti Ertiga', 'Innova Crysta', 'Tempo Traveller'] as const;
 
 export const airportPrices = [
@@ -311,7 +376,7 @@ export const packages: PackageInfo[] = [
     charges: 'Ask which charges are included in the fare for your travel date.',
     duration: '1 day, Bangalore to Bangalore',
     tripLength: 'Day trips',
-    photo: photos.mysorePalace,
+    photo: clientGalleries['one-day-mysore'][0],
     fromPrice: 3999,
     priceNote: 'Ask which charges are included in the fare for your travel date.',
     places: [
@@ -343,7 +408,7 @@ export const packages: PackageInfo[] = [
       'Fares shown are for the Bangalore return trip. Toll and parking are separate. Ask for the fare for a Mysore pickup.',
     duration: '2 or 3 days, Bangalore to Bangalore',
     tripLength: 'Multi-day',
-    photo: photos.abbeyFalls,
+    photo: clientGalleries['coorg'][0],
     fromPrice: 8000,
     priceNote:
       'Fares shown are for the Bangalore return trip. Toll and parking are separate. Ask for the fare for a Mysore pickup.',
@@ -438,7 +503,7 @@ export const packages: PackageInfo[] = [
     charges: 'Toll and parking are separate. Confirm the total fare on WhatsApp.',
     duration: '2 or 3 days, Bangalore to Bangalore',
     tripLength: 'Multi-day',
-    photo: photos.ooty,
+    photo: clientGalleries['ooty'][0],
     fromPrice: 14400,
     priceNote: 'Toll and parking are separate. Confirm the total fare on WhatsApp.',
     places: [
@@ -471,7 +536,7 @@ export const packages: PackageInfo[] = [
     charges: 'Confirm which charges are included when you book on WhatsApp.',
     duration: '1 day round trip from Bangalore',
     tripLength: 'Day trips',
-    photo: photos.nandiHills,
+    photo: clientGalleries['nandi-hills-isha'][4],
     fromPrice: 5499,
     priceNote: 'Confirm which charges are included when you book on WhatsApp.',
     priceRows: [
@@ -521,7 +586,7 @@ export const packages: PackageInfo[] = [
     charges: 'Confirm toll, parking and driver bata when you book on WhatsApp.',
     duration: '3 days, Bangalore to Bangalore',
     tripLength: 'Multi-day',
-    photo: { ...photos.mullayanagiri, alt: 'Illustrative AI-generated scene of green hills', caption: 'Green hills (illustrative scene)' },
+    photo: clientGalleries['wayanad'][1],
     fromPrice: 15499,
     priceNote: 'Confirm toll, parking and driver bata when you book on WhatsApp.',
     places: ['Edakkal Caves', 'Pookode Lake', 'Banasura Sagar Dam', 'Soochipara Falls', 'Chembra Peak side', 'Glass bridge side'],
@@ -542,7 +607,7 @@ export const packages: PackageInfo[] = [
     charges: 'Confirm toll, parking and driver bata when you book on WhatsApp.',
     duration: '3 days, Bangalore to Bangalore',
     tripLength: 'Multi-day',
-    photo: photos.jogFalls,
+    photo: clientGalleries['shimoga'][2],
     fromPrice: 13999,
     priceNote: 'Confirm toll, parking and driver bata when you book on WhatsApp.',
     places: ['Jog Falls side', 'Sakrebailu Elephant Camp side', 'Kodachadri side', 'Sigandur side'],
@@ -564,7 +629,7 @@ export const packages: PackageInfo[] = [
     charges: 'Confirm toll, parking and driver bata when you book on WhatsApp.',
     duration: 'Bangalore to Bangalore, days confirmed on WhatsApp',
     tripLength: 'Multi-day',
-    photo: { ...photos.goa, alt: 'Illustrative AI-generated scene of a beach on the Karnataka coast', caption: 'Karnataka coast (illustrative scene)' },
+    photo: clientGalleries['udupi'][0],
     fromPrice: 13999,
     priceNote: 'Confirm toll, parking and driver bata when you book on WhatsApp.',
     places: ['Udupi Sri Krishna Matha', 'Malpe Beach', 'St Mary Island side', 'Kaup Beach and lighthouse'],
@@ -586,7 +651,7 @@ export const packages: PackageInfo[] = [
     charges: 'Confirm toll, parking and driver bata when you book on WhatsApp.',
     duration: 'Bangalore to Tirupati, days confirmed on WhatsApp',
     tripLength: 'Multi-day',
-    photo: photos.tirupati,
+    photo: clientGalleries['tirupati'][0],
     fromPrice: 10999,
     priceNote: 'Confirm toll, parking and driver bata when you book on WhatsApp.',
     places: ['Tirumala', 'Tirupati town temples', 'Sri Kalahasti side on enquiry'],
@@ -608,7 +673,7 @@ export const packages: PackageInfo[] = [
     charges: 'Confirm toll, parking and driver bata when you book on WhatsApp.',
     duration: 'Road trip, days confirmed on WhatsApp',
     tripLength: 'Multi-day',
-    photo: photos.dharmasthala,
+    photo: clientGalleries['dharmasthala-kukke'][0],
     fromPrice: 12499,
     priceNote: 'Confirm toll, parking and driver bata when you book on WhatsApp.',
     places: ['Dharmasthala', 'Kukke Subramanya', 'Southadka Ganapathi side'],
