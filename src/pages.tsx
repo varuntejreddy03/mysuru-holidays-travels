@@ -498,6 +498,228 @@ function AirportScene({ className = '' }: { className?: string }) {
   );
 }
 
+
+/* Desktop A booking hero + motion combo: letter-rise headline (1),
+   rotating destination synced to the booking form (2). Route-draw (3)
+   sits in the packages section below. Reduced motion = static. */
+const ROTATING = [
+  { slug: 'one-day-mysore', name: 'Mysore' },
+  { slug: 'coorg', name: 'Coorg' },
+  { slug: 'ooty', name: 'Ooty' },
+  { slug: 'wayanad', name: 'Wayanad' },
+];
+
+function BookingHero({ fareSummary }: { fareSummary: { icon: string; label: string; price: number; href: string }[] }) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const [pickup, setPickup] = useState('Bangalore');
+  const [destination, setDestination] = useState(ROTATING[0].slug);
+  const [date, setDate] = useState('');
+  const [vehicle, setVehicle] = useState<string>(VEHICLES[0]);
+
+  useEffect(() => {
+    if (paused || touched) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setIndex((i) => (i + 1) % ROTATING.length);
+    }, 2800);
+    return () => window.clearInterval(id);
+  }, [paused, touched]);
+
+  useEffect(() => {
+    if (!touched) setDestination(ROTATING[index].slug);
+  }, [index, touched]);
+
+  const current = ROTATING[index];
+  const currentPkg = packages.find((pkg) => pkg.slug === current.slug);
+  const selectedPkg = packages.find((pkg) => pkg.slug === destination);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const trip = selectedPkg ? selectedPkg.heading : destination;
+    const lines = [
+      `Hello ${BUSINESS}, I would like to book a cab.`,
+      `Pickup city: ${pickup}`,
+      `Destination / package: ${trip}`,
+      date ? `Date: ${date}` : 'Date: to confirm',
+      `Vehicle: ${vehicle}`,
+      'Please confirm availability and the total fare, including any additional charges.',
+    ];
+    window.open(wa(lines.join('\n')), '_blank', 'noopener');
+  };
+
+  return (
+    <section className="mh-booking-hero">
+      <img
+        className="mh-booking-hero__bg"
+        src={photos.mysorePalace.src}
+        srcSet={photos.mysorePalace.srcSet}
+        sizes="100vw"
+        alt=""
+        aria-hidden="true"
+        width={1536}
+        height={1024}
+        fetchPriority="high"
+        decoding="async"
+      />
+      <div className="mh-booking-hero__scrim" aria-hidden="true" />
+      <div className="mh-container mh-booking-hero__grid">
+        <div className="mh-booking-hero__copy">
+          <p className="mh-kicker mh-hero-in">BANGALORE &amp; MYSORE CAB SERVICES</p>
+          <AnimatedHeading
+            as="h1"
+            immediate
+            text="Cabs and tour packages with clear prices"
+            className="mh-h1 mh-booking-hero__title"
+            lines={[[{ text: 'Cabs & tour packages' }], [{ text: 'with clear prices' }]]}
+          />
+          <p className="mh-booking-hero__route" aria-live="off">
+            Bangalore to{' '}
+            <span key={current.slug} className="mh-rotating-pill">{current.name}</span>
+            {currentPkg?.fromPrice ? (
+              <span className="mh-booking-hero__from"> from <strong>{inr(currentPkg.fromPrice)}</strong> per vehicle</span>
+            ) : null}
+          </p>
+          <p className="mh-booking-hero__lead">
+            Airport pickups and drops, local cabs and Bangalore-to-Bangalore tour packages.
+            One-day Mysore from {inr(3999)} per vehicle.
+          </p>
+          <div className="mh-hero-ctas flex flex-wrap gap-3">
+            <WaButton message={AIRPORT_MESSAGE} label="Enquire on WhatsApp" />
+            <CallButton />
+          </div>
+          <ul className="mh-hero-chips" aria-label="Services">
+            <li>Airport pickup &amp; drop</li>
+            <li>Bangalore &amp; Mysore</li>
+            <li>Per-vehicle fares</li>
+          </ul>
+        </div>
+
+        <form
+          className="mh-booking-card"
+          onSubmit={submit}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
+          aria-label="Book your cab"
+        >
+          <h2 className="mh-card-title">Book your cab</h2>
+          <p className="mh-support mt-1">Check price &amp; book on WhatsApp. No advance needed to enquire.</p>
+          <div className="mt-4 grid gap-3">
+            <label className="mh-booking-field">
+              <span>Pickup city</span>
+              <select className="mh-input" value={pickup} onChange={(e) => setPickup(e.target.value)}>
+                <option>Bangalore</option>
+                <option>Mysore</option>
+              </select>
+            </label>
+            <label className="mh-booking-field">
+              <span>Destination / package</span>
+              <select
+                className="mh-input"
+                value={destination}
+                onChange={(e) => { setDestination(e.target.value); setTouched(true); }}
+              >
+                {packages.map((pkg) => (
+                  <option key={pkg.slug} value={pkg.slug}>
+                    {pkg.heading}{pkg.fromPrice ? ` — from ${inr(pkg.fromPrice)}` : ''}
+                  </option>
+                ))}
+                <option value="airport">Bangalore airport pickup / drop</option>
+                <option value="local">Local cab package</option>
+              </select>
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="mh-booking-field">
+                <span>Date</span>
+                <input className="mh-input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              </label>
+              <label className="mh-booking-field">
+                <span>Vehicle</span>
+                <select className="mh-input" value={vehicle} onChange={(e) => setVehicle(e.target.value)}>
+                  {VEHICLES.map((v) => <option key={v}>{v}</option>)}
+                </select>
+              </label>
+            </div>
+          </div>
+          <button type="submit" className="mh-btn mh-btn-wa mt-4 min-h-12 w-full justify-center rounded-[13px]">
+            Check price &amp; book on WhatsApp
+          </button>
+          <p className="mh-support mt-3 text-center">
+            Or call <a href={PHONE_TEL} className="font-bold text-brand-dark underline underline-offset-4">{PHONE_DISPLAY}</a>
+          </p>
+        </form>
+      </div>
+      <div className="mh-container">
+        <ul className="mh-quick-fares mh-booking-fares" aria-label="Starting fares">
+          {fareSummary.map((fare, i) => (
+            <li key={fare.href} className="mh-hero-in" style={{ animationDelay: `${200 + i * 110}ms` }}>
+              <a href={fare.href} className="mh-home-fare-link min-h-14 py-2.5 lg:min-h-[4.25rem] lg:py-3.5">
+                <span className="mh-home-fare-label">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" strokeLinecap="round"><path d={fare.icon} /></svg>
+                  {fare.label}
+                </span>
+                <span className="flex items-center gap-2 whitespace-nowrap">
+                  <span className="mh-fare-from">From</span>
+                  <span className="mh-fare-amount mh-fare-amount-sm">{inr(fare.price)}</span>
+                  <ArrowIcon />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* Motion 3: dotted route draws itself, plane follows, price counts up.
+   IntersectionObserver adds .is-in once; reduced motion shows final state. */
+function RouteDraw() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  const [price, setPrice] = useState(3999);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setInView(true); return; }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { setInView(true); io.disconnect(); }
+    }, { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!inView) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setPrice(3999); return; }
+    let raf = 0; const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 1400);
+      setPrice(Math.round(3999 * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    setPrice(0); raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView]);
+  return (
+    <div ref={ref} className={`mh-route-draw ${inView ? 'is-in' : ''}`} aria-label="Bangalore to Mysore, one-day trip from 3,999 rupees per vehicle">
+      <div className="mh-route-draw__ends" aria-hidden="true">
+        <span><strong>Bangalore</strong></span>
+        <span className="mh-route-draw__price">One-day Mysore from {inr(price)}</span>
+        <span><strong>Mysore</strong></span>
+      </div>
+      <svg viewBox="0 0 720 90" className="mh-route-draw__svg" aria-hidden="true" preserveAspectRatio="none">
+        <path className="mh-route-draw__path" d="M20 70 C 200 10, 520 10, 700 62" fill="none" stroke="#a5410a" strokeWidth="3" strokeLinecap="round" strokeDasharray="2 10" />
+        <circle cx="20" cy="70" r="7" fill="#f47a31" stroke="#201b17" strokeWidth="2" />
+        <circle cx="700" cy="62" r="7" fill="#f47a31" stroke="#201b17" strokeWidth="2" />
+        <path className="mh-route-draw__plane" transform="translate(348 8) rotate(18 12 12)" fill="#a5410a" d={fareIcons.flight} />
+      </svg>
+    </div>
+  );
+}
+
 export function HomePage() {
   const mysore = packages.find((p) => p.slug === 'one-day-mysore') ?? packages[0];
   const nandi = packages.find((p) => p.slug === 'nandi-hills-isha') ?? packages[4];
@@ -515,75 +737,7 @@ export function HomePage() {
 
   return (
     <>
-      <section className="mh-welcome border-b border-line">
-        <div className="mh-container">
-          <div className="mh-intro gap-4">
-            {/* contents on mobile so the image can sit between the
-                description and the actions; a normal column on desktop. */}
-            <div className="contents lg:block">
-              <p className="mh-kicker mh-hero-in order-1" style={{ animationDelay: '40ms' }}>
-                BANGALORE &amp; MYSORE CAB SERVICES
-              </p>
-              <AnimatedHeading
-                as="h1"
-                immediate
-                text={`Bangalore airport cabs from ${inr(airportFrom)}`}
-                className="mh-h1 mh-hero-letters order-2 my-0 lg:mb-4 lg:mt-3.5"
-                lines={[
-                  [{ text: 'Bangalore airport' }],
-                  [
-                    { text: 'cabs from ' },
-                    { text: inr(airportFrom), unit: true, strong: true, className: 'text-[#A5410A]' },
-                  ],
-                ]}
-              />
-              <p className="mh-lead mh-hero-in order-3" style={{ animationDelay: '260ms' }}>
-                Airport pickups and drops in Bangalore. Local cabs and outstation trips from Bangalore and Mysore.
-              </p>
-              <ul
-                className="mh-hero-chips mh-hero-in order-5 mt-0 hidden sm:flex lg:mt-[1.125rem]"
-                style={{ animationDelay: '340ms' }}
-                aria-label="Services"
-              >
-                <li>Airport pickup &amp; drop</li>
-                <li>Bangalore &amp; Mysore</li>
-                <li>Per-vehicle fares</li>
-              </ul>
-              <div
-                className="mh-hero-ctas mh-hero-in order-6 mt-1 flex flex-wrap gap-3 lg:mt-6"
-                style={{ animationDelay: '430ms' }}
-              >
-                <WaButton message={AIRPORT_MESSAGE} label="Enquire on WhatsApp" />
-                <CallButton />
-              </div>
-            </div>
-            <AirportScene className="order-4 lg:order-none" />
-          </div>
-          <ul className="mh-quick-fares mt-5 gap-2 lg:mt-9 lg:gap-3" aria-label="Starting fares">
-            {fareSummary.map((fare, i) => (
-              <li key={fare.href} className="mh-hero-in" style={{ animationDelay: `${520 + i * 110}ms` }}>
-                <a
-                  href={fare.href}
-                  className="mh-home-fare-link min-h-14 py-2.5 lg:min-h-[4.25rem] lg:py-3.5"
-                >
-                  <span className="mh-home-fare-label">
-                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                      stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" strokeLinecap="round">
-                      <path d={fare.icon} />
-                    </svg>
-                    {fare.label}
-                  </span>
-                  <span className="flex items-center gap-2 whitespace-nowrap">
-                    <span className="mh-fare-from">From</span>
-                    <span className="mh-fare-amount mh-fare-amount-sm">{inr(fare.price)}</span>
-                    <ArrowIcon />
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <BookingHero fareSummary={fareSummary} />
 
       {/* 1. Airport cabs */}
       <Section title="Bangalore airport cab fares">
@@ -699,6 +853,7 @@ export function HomePage() {
       {/* 6. Other tour packages */}
       <div className="border-t border-line bg-white">
         <Section title="Other tour packages">
+          <RouteDraw />
           <div className="mh-package-grid">
             {otherPackages.map((pkg) => (
               <PackageCard key={pkg.slug} pkg={pkg} />
