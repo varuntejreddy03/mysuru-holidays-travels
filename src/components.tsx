@@ -228,7 +228,7 @@ export function FareBaseline({
   return (
     <p className={`mh-fare-baseline tabular-nums ${className}`}>
       {from && <span className="mh-fare-from">From</span>}
-      <span className={`mh-fare-amount ${small ? 'mh-fare-amount-sm' : ''}`}>{inr(amount)}</span>
+      <span className={`mh-fare-amount ${small ? 'mh-fare-amount-sm' : ''}`} data-count={amount} aria-label={inr(amount)}>{inr(amount)}</span>
       {unit && <span className="mh-fare-unit">{unit}</span>}
     </p>
   );
@@ -282,19 +282,103 @@ export function RouteLine({
   );
 }
 
+/* Slim nav (best combo): 5 items + WhatsApp. Local packages, destinations,
+   FAQ and payment stay reachable from footer / contact page anchors. */
 const NAV = [
-  { href: '/airport-cabs', label: 'Airport cabs' },
-  { href: '/local-packages', label: 'Local packages' },
   { href: '/packages', label: 'Packages' },
-  { href: '/destinations', label: 'Destinations' },
-  { href: '/fleet', label: 'Vehicles & hire' },
-  { href: '/contact#payment', label: 'Payment' },
+  { href: '/airport-cabs', label: 'Airport cabs' },
+  { href: '/fleet', label: 'Vehicles' },
   { href: '/about', label: 'About' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/contact', label: 'Contact & Payment' },
 ];
 
 function isActive(path: string, href: string) {
-  return path === href || path.startsWith(href + '/');
+  const base = href.split('#')[0];
+  return path === base || path.startsWith(base + '/');
+}
+
+/** Loading A: real logo fades in, orange plane arcs over it, road line
+ *  draws — under 1s, once per session, never blocks content, skipped
+ *  entirely under prefers-reduced-motion. */
+export function LogoLoader() {
+  const [show, setShow] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try {
+      if (sessionStorage.getItem('mh-loader-seen')) return;
+      sessionStorage.setItem('mh-loader-seen', '1');
+    } catch { /* private mode: still show once */ }
+    setShow(true);
+    const hide = window.setTimeout(() => setShow(false), 1050);
+    return () => window.clearTimeout(hide);
+  }, []);
+  useEffect(() => {
+    if (!show || !ref.current) return;
+    let ctx: { revert: () => void } | undefined;
+    import('gsap').then(({ gsap }) => {
+      if (!ref.current) return;
+      ctx = gsap.context(() => {
+        const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
+        tl.fromTo('.mh-loader__logo', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35 })
+          .fromTo('.mh-loader__plane', { x: -90, y: 14, rotate: -18, opacity: 0 },
+            { keyframes: [
+                { x: -30, y: -22, rotate: 4, opacity: 1, duration: 0.28 },
+                { x: 55, y: -30, rotate: 14, duration: 0.28 },
+                { x: 105, y: -6, rotate: 24, opacity: 0, duration: 0.2 },
+              ] }, 0.05)
+          .fromTo('.mh-loader__road', { scaleX: 0 }, { scaleX: 1, duration: 0.55 }, 0.1)
+          .to(ref.current, { opacity: 0, duration: 0.22 }, 0.82);
+      }, ref);
+    }).catch(() => setShow(false));
+    return () => ctx?.revert();
+  }, [show]);
+  if (!show) return null;
+  return (
+    <div ref={ref} className="mh-loader" aria-hidden="true">
+      <div className="mh-loader__inner">
+        <svg className="mh-loader__plane" width="30" height="30" viewBox="0 0 24 24" fill="#f47a31"><path d="M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2.4 0v5.3l-8.5 5v2l8.5-2.6v5l-2.3 1.7v1.6l3.5-1 3.5 1v-1.6L13 17.9v-5l8.5 2.6Z"/></svg>
+        <img src="/logo.svg" alt="" className="mh-loader__logo" width={992} height={431} />
+        <span className="mh-loader__road" />
+      </div>
+    </div>
+  );
+}
+
+/** GSAP scroll motion: package cards rise in stagger once, fare amounts
+ *  count up once. Static under prefers-reduced-motion; content is fully
+ *  readable before/without JS (real prices are in the markup). */
+export function MotionEffects() {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let ctx: { revert: () => void } | undefined;
+    let cancelled = false;
+    Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
+      if (cancelled) return;
+      gsap.registerPlugin(ScrollTrigger);
+      ctx = gsap.context(() => {
+        ScrollTrigger.batch('.mh-package-card', {
+          start: 'top 88%',
+          once: true,
+          onEnter: (els) => gsap.fromTo(els, { y: 26, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.55, stagger: 0.08, ease: 'power2.out', clearProps: 'transform,opacity' }),
+        });
+        gsap.utils.toArray<HTMLElement>('.mh-fare-amount[data-count]').forEach((el) => {
+          const target = Number(el.dataset.count);
+          if (!target) return;
+          const obj = { v: 0 };
+          gsap.to(obj, {
+            v: target, duration: 0.9, ease: 'power2.out',
+            scrollTrigger: { trigger: el, start: 'top 92%', once: true },
+            onUpdate: () => { el.textContent = inr(Math.round(obj.v)); },
+            onComplete: () => { el.textContent = inr(target); },
+          });
+        });
+      });
+    }).catch(() => { /* motion is enhancement only */ });
+    return () => { cancelled = true; ctx?.revert(); };
+  }, []);
+  return null;
 }
 
 export function Header({ path }: { path: string }) {
@@ -303,6 +387,13 @@ export function Header({ path }: { path: string }) {
   const navRef = useRef<HTMLElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
   const open = menu === 'open';
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const closeMenu = (returnFocus: boolean) => {
     setMenu((current) => (current === 'open' ? 'closing' : current));
@@ -343,7 +434,7 @@ export function Header({ path }: { path: string }) {
         }
       }
     };
-    const desktop = window.matchMedia('(min-width: 80rem)');
+    const desktop = window.matchMedia('(min-width: 64rem)');
     const onResize = () => {
       if (desktop.matches) setMenu('closed');
     };
@@ -358,8 +449,8 @@ export function Header({ path }: { path: string }) {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/95 shadow-[0_1px_12px_rgb(32_27_23/0.04)] backdrop-blur-sm">
-      <div className="mh-container flex min-h-16 items-center justify-between gap-3 py-1.5">
+    <header data-scrolled={scrolled || undefined} className="mh-header sticky top-0 z-40 border-b border-line bg-white/95 shadow-[0_1px_12px_rgb(32_27_23/0.04)] backdrop-blur-sm">
+      <div className="mh-container mh-header__inner flex min-h-16 items-center justify-between gap-3 py-1.5">
         <a
           ref={logoRef}
           href="/"
@@ -367,9 +458,9 @@ export function Header({ path }: { path: string }) {
           aria-label={`${BUSINESS} home`}
           aria-current={path === '/' ? 'page' : undefined}
         >
-          <img src="/logo.svg" alt="" className="h-11 w-auto sm:h-12" width={992} height={431} />
+          <img src="/logo.svg" alt="" className="mh-header__logo h-11 w-auto sm:h-12" width={992} height={431} />
         </a>
-        <nav className="hidden items-center gap-2 xl:gap-3.5 xl:flex" aria-label="Main">
+        <nav className="hidden items-center gap-3 xl:gap-5 lg:flex" aria-label="Main">
           {NAV.map((item) => {
             const active = isActive(path, item.href);
             return (
@@ -391,6 +482,7 @@ export function Header({ path }: { path: string }) {
             <PhoneIcon className="transition-transform duration-200 ease-out motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110" />
             {PHONE_DISPLAY}
           </a>
+          <WaButton message={`Hello ${BUSINESS}, I want to enquire about a cab.`} label="WhatsApp" className="shrink-0 px-3.5" />
         </nav>
         {/* Mobile header: logo + menu only. Call/WhatsApp live in the bottom bar. */}
         <button
@@ -400,7 +492,7 @@ export function Header({ path }: { path: string }) {
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
-          className="mh-icon-link min-h-12 min-w-12 rounded-[13px] border border-line-strong bg-white focus-visible:outline-offset-2 xl:hidden"
+          className="mh-icon-link min-h-12 min-w-12 rounded-[13px] border border-line-strong bg-white focus-visible:outline-offset-2 lg:hidden"
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className={`transition-transform duration-200 ease-out motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}>
             {open ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -412,7 +504,7 @@ export function Header({ path }: { path: string }) {
           ref={navRef}
           id="mobile-nav"
           data-state={open ? 'open' : 'closing'}
-          className="mh-mobile-nav max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line bg-white shadow-[0_18px_32px_rgb(32_27_23/0.10)] xl:hidden"
+          className="mh-mobile-nav max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line bg-white shadow-[0_18px_32px_rgb(32_27_23/0.10)] lg:hidden"
           aria-label="Mobile"
         >
           <div className="mh-container pb-5 pt-1">
@@ -459,7 +551,7 @@ const FOOTER_TRIPS = [
 ];
 
 const FOOTER_LINKS = [
-  { href: '/contact#payment', label: 'Payment' },
+  { href: '/contact#payment', label: 'Contact & Payment' },
   { href: '/faq', label: 'Questions and answers' },
   { href: '/about', label: 'About us' },
   { href: '/contact', label: 'Contact and enquiry form' },

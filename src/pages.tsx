@@ -1864,9 +1864,15 @@ export function ContactPage() {
         title="Contact and payment"
         intro="Enquire about your trip, or pay by UPI and send your UTR — both on this page, both through WhatsApp."
       />
-      <div className="mh-container flex flex-wrap gap-3 pb-8">
-        <ArrowLink href="#enquire">Enquire about a trip</ArrowLink>
-        <ArrowLink href="#payment">Pay by UPI</ArrowLink>
+      <div className="mh-container pb-8">
+        <ol className="mh-two-steps">
+          <li>
+            <a href="#enquire"><strong>1. Confirm your trip on WhatsApp</strong><span>Send the trip and date — we confirm availability and the total fare.</span></a>
+          </li>
+          <li>
+            <a href="#payment"><strong>2. Pay by UPI, send UTR</strong><span>Scan the QR on this page, then send the payment details in one tap.</span></a>
+          </li>
+        </ol>
       </div>
       <section id="enquire" className="mh-container grid scroll-mt-28 items-start gap-10 pb-14 lg:grid-cols-5 lg:pb-16">
         <form
@@ -2036,7 +2042,10 @@ export function ContactPage() {
               </div>
             )}
 
-            <div className="sm:col-span-2">
+            <details className="sm:col-span-2 rounded-lg border border-line bg-paper px-4 py-3">
+              <summary className="cursor-pointer text-[15px] font-semibold leading-6 text-ink">Vehicle preference or extra details (optional)</summary>
+              <div className="mt-4 grid gap-5">
+            <div>
               <label htmlFor="vehicle" className={labelCls}>
                 Preferred vehicle (optional)
               </label>
@@ -2055,7 +2064,7 @@ export function ContactPage() {
               </select>
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
               <label htmlFor="details" className={labelCls}>
                 Additional details (optional)
               </label>
@@ -2068,10 +2077,12 @@ export function ContactPage() {
                 className="mh-input"
               />
             </div>
+              </div>
+            </details>
           </div>
 
           <button type="submit" className="mh-btn mh-btn-wa mt-6 w-full">
-            Continue to WhatsApp
+            Confirm trip on WhatsApp
           </button>
           <p className="mh-support mt-3">
             You can review your message before sending it on WhatsApp. Nothing is sent from this
@@ -2164,11 +2175,9 @@ function PaymentSection() {
         </p>
       <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-14">
         <div>
-          <ol className="list-decimal space-y-2 pl-5">
-            <li>Scan the QR code and check the payee name shows <strong>SUNIL M K</strong>.</li>
-            <li>Pay the amount agreed for your trip.</li>
-            <li>Note the 12-character UTR / reference number from your payment app.</li>
-            <li>Fill the form and send the details to us on WhatsApp.</li>
+          <ol className="mh-two-steps mh-two-steps--stack">
+            <li><div><strong>1. Scan &amp; pay</strong><span>Check the payee shows <strong>SUNIL M K</strong>, then pay the amount agreed on WhatsApp.</span></div></li>
+            <li><div><strong>2. Send UTR on WhatsApp</strong><span>Fill the form with the 12-character UTR from your payment app — one tap sends it.</span></div></li>
           </ol>
           <figure className="mt-6 max-w-[360px] rounded-[20px] border border-line bg-white p-4 shadow-[0_10px_30px_rgb(32_27_23/0.10)]">
             <img
@@ -2226,7 +2235,7 @@ function PaymentSection() {
             </div>
           </div>
           <button type="submit" className="mh-btn mh-btn-wa mt-6 w-full">
-            Send payment details on WhatsApp
+            Send UTR on WhatsApp
           </button>
           <p className="mh-support mt-3">
             This opens WhatsApp to {PHONE_DISPLAY} with your payment details filled in. Nothing is

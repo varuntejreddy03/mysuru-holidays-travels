@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { BUSINESS, PHONE_DISPLAY, SITE_URL, packages } from './data';
-import { Footer, Header, MobileBar } from './components';
+import { Footer, Header, LogoLoader, MobileBar, MotionEffects } from './components';
 import {
   AboutPage,
   AirportPage,
@@ -145,6 +145,8 @@ export default function App({ path }: { path: string }) {
       >
         Skip to main content
       </a>
+      <LogoLoader />
+      <MotionEffects />
       <Header path={clean} />
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {pageFor(clean)}
