@@ -29,7 +29,7 @@ export const routes: RouteMeta[] = [
   {
     path: '/',
     title: base('Bangalore Airport Cab, Mysore Trips and Tour Packages'),
-    description: `Bangalore airport cab for pickup and drop from ₹1,500, Bangalore and Mysore local cab packages, and one-day Mysore, Coorg, Chikmagalur and Goa trips. Call or WhatsApp ${PHONE_DISPLAY}.`,
+    description: `Bangalore airport cab from ₹1,500, local cab packages from ₹1,300, one-day Mysore from ₹3,999 and Coorg, Ooty, Wayanad, Tirupati tour packages priced by vehicle. Call or WhatsApp ${PHONE_DISPLAY}.`,
   },
   {
     path: '/airport-cabs',
@@ -48,7 +48,7 @@ export const routes: RouteMeta[] = [
     path: '/packages',
     title: base('Tour Packages from Bangalore'),
     description:
-      'One-day Mysore trip from Bangalore, Coorg cab package from Bangalore, plus Chikmagalur, Goa, Nandi Hills and Isha Foundation, and Mysore waterfalls packages, priced by vehicle.',
+      'One-day Mysore from ₹3,999, Nandi Hills from ₹5,499, plus Coorg, Ooty, Wayanad, Shimoga, Udupi, Tirupati, Dharmasthala, Chikmagalur and Goa cab packages priced by vehicle.',
     breadcrumb: [{ href: '/packages', label: 'Packages' }],
   },
   ...packages.map((pkg) => ({
@@ -69,9 +69,9 @@ export const routes: RouteMeta[] = [
   })),
   {
     path: '/destinations',
-    title: base('Destinations: Pondicherry, Tirupati, Badami, Gokarna, Ooty'),
+    title: base('More Destinations: Pondicherry, Rameshwaram, Badami, Gokarna'),
     description:
-      'Cab trips from Bangalore and Mysore to Pondicherry, Tirupati, Rameshwaram, Badami, Gokarna and Murudeshwara, Ooty, Dharmasthala and more. Priced on enquiry.',
+      'Cab trips from Bangalore and Mysore to Pondicherry, Rameshwaram, Badami, Gokarna and Murudeshwara, Lepakshi and more, priced on enquiry. Priced packages are on the packages page.',
     breadcrumb: [{ href: '/destinations', label: 'Destinations' }],
   },
   {

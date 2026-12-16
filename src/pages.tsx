@@ -16,10 +16,8 @@ import {
   localSlabs,
   packages,
   photos,
-  reels,
   wa,
   type PackageInfo,
-  type Reel,
   type Photo,
 } from './data';
 import {
@@ -835,15 +833,23 @@ export function HomePage() {
         <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-10">
           <div>
             <h3 className="mh-card-title">{nandi.heading}</h3>
-            <p className="mt-2 max-w-[62ch]">
-              {nandi.summary} Send your date, pickup point and group size on WhatsApp for a quote.
-            </p>
+            <p className="mt-2 max-w-[62ch]">{nandi.summary}</p>
+            <FareBaseline className="mt-3" amount={nandi.fromPrice ?? 5499} unit="per vehicle" />
+            <dl className="mh-fare-surface mt-4">
+              {nandi.priceRows?.map((row, i) => (
+                <div key={row.vehicle} className={`mh-fare-row ${i > 0 ? 'border-t border-line' : ''}`}>
+                  <dt className="text-[15px] font-semibold leading-5 text-ink">{row.vehicle}</dt>
+                  <dd>{cellContent(row.options[0].price)}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mh-support mt-3">{nandi.charges}</p>
             <div className="mt-5">{nandi.places && <PlacesList places={nandi.places} />}</div>
             <WaRow
               className="mt-5"
               message={enquire('the one-day Nandi Hills and Isha Foundation trip from Bangalore')}
             >
-              <ArrowLink href="/packages/nandi-hills-isha">View itinerary</ArrowLink>
+              <ArrowLink href="/packages/nandi-hills-isha">View itinerary and fares</ArrowLink>
             </WaRow>
           </div>
           <PhotoFigure photo={photos.nandiHills} />
@@ -860,116 +866,27 @@ export function HomePage() {
             ))}
           </div>
           <p className="mt-8 max-w-[62ch]">
-            Pondicherry, Rameshwaram, Badami, Gokarna and other destinations are priced on enquiry. Wayanad, Shimoga, Udupi, Tirupati and Dharmasthala packages now show poster prices by vehicle.
+            All packages above show vehicle prices. Pondicherry, Rameshwaram, Badami, Gokarna and other destinations without a listed package are priced on enquiry.
           </p>
           <p className="mt-4">
             <ArrowLink href="/destinations">See more destinations</ArrowLink>
           </p>
         </Section>
       </div>
-      {/* 8. Payment */}
+      {/* Payment summary — full QR + UTR form on /contact#payment */}
       <Section
         kicker="Payment"
         title="Pay by UPI"
-        intro="Already agreed your fare on WhatsApp? Scan the PhonePe QR, pay, then send us the UTR number so we can match your payment."
+        intro="Fare agreed on WhatsApp? Pay by UPI QR, then send the UTR number so we can match your payment."
       >
-        <div className="grid items-center gap-8 rounded-[24px] border border-line bg-white p-6 shadow-[0_10px_30px_rgb(32_27_23/0.08)] sm:p-8 md:grid-cols-[240px_1fr] lg:gap-12">
-          <figure className="mx-auto w-full max-w-[240px] text-center">
-            <img
-              src="/images/upi-qr.png"
-              alt="PhonePe UPI QR code to pay SUNIL M K"
-              width={648}
-              height={1026}
-              loading="lazy"
-              className="h-auto w-full rounded-[16px] border border-line"
-            />
-            <figcaption className="mt-3 text-[15px] font-semibold">
-              Scan &amp; pay — SUNIL M K
-            </figcaption>
-          </figure>
-          <div>
-            <ol className="grid gap-3 sm:grid-cols-2">
-              {[
-                ['1. Scan', 'Open PhonePe or any UPI app and scan the QR. Check the payee shows SUNIL M K.'],
-                ['2. Pay', 'Pay the amount agreed for your trip on WhatsApp.'],
-                ['3. Enter UTR', 'Note the 12-character UTR / reference number from your payment app.'],
-                ['4. Send on WhatsApp', 'Send the amount, your name, trip and UTR to us on WhatsApp.'],
-              ].map(([head, body]) => (
-                <li key={head} className="rounded-[16px] bg-paper p-4">
-                  <p className="font-display text-[17px] font-bold text-brand-dark">{head}</p>
-                  <p className="mt-1 text-[15px] leading-6">{body}</p>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <ArrowLink href="/contact#payment">Pay / enter UTR</ArrowLink>
-              <WaButton
-                message={`Hello ${BUSINESS}, I have made a payment. My amount, name, trip and UTR number are:`}
-                label="Send UTR on WhatsApp"
-              />
-            </div>
-          </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <ArrowLink href="/contact#payment">Pay / enter UTR</ArrowLink>
+          <WaButton
+            message={`Hello ${BUSINESS}, I have made a payment. My amount, name, trip and UTR number are:`}
+            label="Send UTR on WhatsApp"
+          />
         </div>
       </Section>
-    </>
-  );
-}
-
-/* ---------------- Instagram reels ---------------- */
-
-function ReelCard({ reel }: { reel: Reel }) {
-  const photo = reel.photo ? photos[reel.photo] : undefined;
-  const img = photo ? photoImgProps(photo, REEL_SIZES) : undefined;
-  return (
-    <a
-      className="mh-reel-card"
-      href={reel.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Watch ${reel.label} on Instagram (opens in a new tab)`}
-    >
-      <span className="mh-reel-media">
-        {photo && img ? (
-          <TravelImage
-            {...img}
-            alt=""
-            width={img.width ?? 768}
-            height={img.height ?? 512}
-            className="h-full w-full object-cover object-center"
-            loading="lazy"
-          />
-        ) : (
-          <span className="mh-reel-gradient" aria-hidden="true" />
-        )}
-        <span className="mh-reel-poster-label">{reel.label}</span>
-        <span className="mh-reel-play" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
-        </span>
-      </span>
-      <span className="mh-reel-label">{reel.label}</span>
-      <span className="mh-reel-btn">Watch on Instagram</span>
-    </a>
-  );
-}
-
-export function ReelsPage() {
-  return (
-    <>
-      {/* QA fix: page had no h1 (Section renders h2) */}
-      <PageIntro
-        title="Trip reels"
-        intro="Short videos from the trips we run — Bangalore, Mysore, Coorg, Goa and more. Tap a card to watch on Instagram, then message us on WhatsApp for the fare for your date."
-      />
-      <section className="mh-container pb-14">
-      <div className="mh-reel-grid">
-        {reels.map((reel) => (
-          <ReelCard key={reel.url} reel={reel} />
-        ))}
-      </div>
-      <div className="mt-8">
-        <WaRow message={enquire('a trip like the ones in your reels')} />
-      </div>
-      </section>
     </>
   );
 }
@@ -1160,8 +1077,8 @@ export function PackagesPage() {
           ))}
         </div>
         <Note className="mt-8">
-          More places, including Pondicherry, Tirupati, Rameshwaram, Badami and Pattadakal,
-          Gokarna and Murudeshwara, Ooty and Shimoga, are on the{' '}
+          Destinations without a priced package, including Pondicherry, Rameshwaram, Badami and
+          Pattadakal and Gokarna and Murudeshwara, are on the{' '}
           <a href="/destinations" className="mh-link">
             destinations page
           </a>{' '}
@@ -1203,7 +1120,12 @@ function packageCover(pkg: PackageInfo): { included: string[]; separate: string[
         separate: ['Toll and parking', 'Stay arrangements: confirm when you enquire'],
       };
     default:
-      return null;
+      return pkg.priceRows
+        ? {
+            included: [`Vehicle for the ${pkg.duration.toLowerCase()} trip, at the fares shown above`],
+            separate: [pkg.charges, 'Stay and entry tickets, unless confirmed on WhatsApp'],
+          }
+        : null;
   }
 }
 
@@ -1270,10 +1192,15 @@ function packageFaqs(pkg: PackageInfo): { q: string; a: string }[] {
               ? 'This trip starts on the Mysore side. Mention your pickup location when you enquire.'
               : 'This trip runs Bangalore to Bangalore. Mention your pickup location in Bangalore when you enquire.',
         },
-        {
-          q: 'How do I get a quote?',
-          a: 'Send your date, pickup point and group size on WhatsApp for a quote, including any additional charges.',
-        },
+        pkg.priceRows
+          ? {
+              q: 'Are toll, parking and driver bata included?',
+              a: pkg.charges,
+            }
+          : {
+              q: 'How do I get a quote?',
+              a: 'Send your date, pickup point and group size on WhatsApp for a quote, including any additional charges.',
+            },
         booking,
       ];
   }
@@ -1420,6 +1347,7 @@ export function PackagePage({ pkg }: { pkg: PackageInfo }) {
         <div className="mh-package-grid">
           {packages
             .filter((p) => p.slug !== pkg.slug)
+            .sort((x, y) => Number(y.tripLength === pkg.tripLength) - Number(x.tripLength === pkg.tripLength))
             .slice(0, 3)
             .map((p) => (
               <PackageCard key={p.slug} pkg={p} />
@@ -1441,10 +1369,11 @@ export function DestinationsPage() {
       <PageIntro
         title="More destinations from Bangalore and Mysore"
         intro="Send your destination, travel dates and group size on WhatsApp for a cab fare."
-        detail="Fares for these destinations depend on your dates, number of days and vehicle, so they are quoted on enquiry."
+        detail="Fares for these destinations depend on your dates, number of days and vehicle, so they are quoted on enquiry. Mysore, Coorg, Ooty, Wayanad, Tirupati and other priced packages are on the packages page."
       />
       <section className="mh-container pb-12 lg:pb-16">
         <h2 className="sr-only">Mysore day trip and destinations priced on enquiry</h2>
+        <p className="mb-6"><ArrowLink href="/packages">See priced tour packages</ArrowLink></p>
         <div className="mh-package-grid mh-destination-grid">
           <article className="mh-destination-card">
             <TravelImage
@@ -1661,14 +1590,17 @@ export function AboutPage() {
           <div className="space-y-5">
             <p className="max-w-[62ch]">
               Package trips listed on this site mostly run Bangalore to Bangalore, including
-              one-day Mysore, Coorg, Chikmagalur and Goa. Other destinations, such as Pondicherry,
-              Tirupati, Rameshwaram, Badami and Gokarna, are priced on enquiry.
+              one-day Mysore, Nandi Hills, Coorg, Ooty, Wayanad, Shimoga, Udupi, Tirupati,
+              Dharmasthala, Chikmagalur and Goa, with vehicle prices on each package page. Other
+              destinations, such as Pondicherry, Rameshwaram, Badami and Gokarna, are priced on
+              enquiry.
             </p>
             <p className="max-w-[62ch]">
               Vehicles are Sedan, Maruti Ertiga, Innova Crysta and Tempo Traveller, for group,
               honeymoon, solo and family trips. Fares are printed on the package and rate pages;
               toll and parking are separate where stated, and driver bata is separate on multi-day
-              hire.
+              hire. Once a fare is agreed on WhatsApp, payment can be made by UPI QR on the
+              contact page.
             </p>
             <p className="max-w-[62ch]">
               To enquire, call or message{' '}

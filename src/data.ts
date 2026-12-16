@@ -521,7 +521,7 @@ export const packages: PackageInfo[] = [
     charges: 'Confirm toll, parking and driver bata when you book on WhatsApp.',
     duration: '3 days, Bangalore to Bangalore',
     tripLength: 'Multi-day',
-    photo: photos.mullayanagiri,
+    photo: { ...photos.mullayanagiri, alt: 'Illustrative AI-generated scene of green hills', caption: 'Green hills (illustrative scene)' },
     fromPrice: 15499,
     priceNote: 'Confirm toll, parking and driver bata when you book on WhatsApp.',
     places: ['Edakkal Caves', 'Pookode Lake', 'Banasura Sagar Dam', 'Soochipara Falls', 'Chembra Peak side', 'Glass bridge side'],
@@ -564,7 +564,7 @@ export const packages: PackageInfo[] = [
     charges: 'Confirm toll, parking and driver bata when you book on WhatsApp.',
     duration: 'Bangalore to Bangalore, days confirmed on WhatsApp',
     tripLength: 'Multi-day',
-    photo: photos.goa,
+    photo: { ...photos.goa, alt: 'Illustrative AI-generated scene of a beach on the Karnataka coast', caption: 'Karnataka coast (illustrative scene)' },
     fromPrice: 13999,
     priceNote: 'Confirm toll, parking and driver bata when you book on WhatsApp.',
     places: ['Udupi Sri Krishna Matha', 'Malpe Beach', 'St Mary Island side', 'Kaup Beach and lighthouse'],
@@ -631,7 +631,6 @@ export interface Destination {
 
 export const destinations: Destination[] = [
   { name: 'Pondicherry', photo: photos.pondicherry, line: 'Promenade Beach and the French quarter streets.' },
-  { name: 'Tirupati', photo: photos.tirupati, line: 'Tirumala darshan trip by cab.' },
   { name: 'Rameshwaram', photo: photos.rameshwaram, line: 'Ramanathaswamy Temple and the Pamban bridge side.' },
   { name: 'Kedarnath', photo: photos.kedarnath, line: 'Ask us how the Kedarnath trip is arranged.' },
   { name: 'Badami and Pattadakal', photo: photos.badami, line: 'Cave temples and the Pattadakal temple group, one road trip.' },
@@ -641,8 +640,6 @@ export const destinations: Destination[] = [
   { name: 'Gokarna and Murudeshwara', photo: photos.gokarna, line: 'Round trip covering Gokarna beaches and Murudeshwara temple.' },
   { name: 'Lepakshi', photo: photos.lepakshi, line: 'Veerabhadra temple, the hanging pillar and the big Nandi.' },
   { name: 'Arunachala', photo: photos.arunachala, line: 'Arunachalesvara Temple at Tiruvannamalai.' },
-  { name: 'Shimoga', photo: photos.jogFalls, line: 'Jog Falls and the Shimoga side.' },
-  { name: 'Dharmasthala and Kukke Subramanya', photo: photos.dharmasthala, line: 'Both temple towns in one trip.' },
 ];
 
 export const enquireOnlyDomestic = ['Andaman', 'Manali'];
@@ -697,7 +694,7 @@ export const fleet = [
 export const faqs = [
   {
     q: 'Are toll and parking included in the package price?',
-    a: 'For Coorg, Chikmagalur, Goa and the 2 to 10 day vehicle hire, toll and parking are separate from the fare. For the one-day Mysore trip, ask which charges are included in the fare for your travel date. For the Nandi Hills and waterfalls day trips, send your date, pickup point and group size on WhatsApp for a quote, including any additional charges.',
+    a: 'For Coorg, Chikmagalur, Goa, Ooty and the 2 to 10 day vehicle hire, toll and parking are separate from the fare. For the one-day Mysore and Nandi Hills trips and the newer poster packages (Wayanad, Shimoga, Udupi, Tirupati, Dharmasthala), confirm which charges are included when you book on WhatsApp. The waterfalls day trip is priced on enquiry.',
   },
   {
     q: 'What is driver bata, and is it extra?',
@@ -705,11 +702,11 @@ export const faqs = [
   },
   {
     q: 'Where do package trips start?',
-    a: 'Most package trips run Bangalore to Bangalore. Local packages are available in Bangalore and Mysore. The standard Coorg fares are for the Bangalore return trip; a Mysore pickup may be possible, so ask for its fare rather than assuming the same price. The waterfalls day trip starts on the Mysore side. Mention your starting city in your message.',
+    a: 'Most package trips run Bangalore to Bangalore, including one-day Mysore, Nandi Hills, Coorg, Ooty, Wayanad and Shimoga. Local packages are available in Bangalore and Mysore. The standard Coorg fares are for the Bangalore return trip; a Mysore pickup may be possible, so ask for its fare rather than assuming the same price. The waterfalls day trip starts on the Mysore side. Mention your starting city in your message.',
   },
   {
     q: 'How do I book?',
-    a: `Call or message ${PHONE_DISPLAY} on WhatsApp with the trip, your travel date, pickup location and how many people are travelling. The vehicle and total fare are confirmed in that conversation. There is no online payment step on this website.`,
+    a: `Call or message ${PHONE_DISPLAY} on WhatsApp with the trip, your travel date, pickup location and how many people are travelling. The vehicle and total fare are confirmed in that conversation. Once the fare is agreed, you can pay by UPI using the QR on the contact page and send the UTR number on WhatsApp.`,
   },
   {
     q: 'What does the Bangalore airport cab cost?',
@@ -725,21 +722,3 @@ export const faqs = [
   },
 ];
 
-/* Instagram reels shared by the client in chat (tracking params stripped).
-   Only place-labelled poster reels are shown — one city/place name per poster.
-   To add a new place video: add one entry with its place label (and photo key). */
-export interface Reel { url: string; label: string; photo?: keyof typeof photos }
-export const reels: Reel[] = [
-  { url: 'https://www.instagram.com/reel/DfW5Q49tcZn/', label: 'Bangalore city', photo: 'bangalore' },
-  { url: 'https://www.instagram.com/reel/DZrrB2Cyrql/', label: 'Coorg', photo: 'abbeyFalls' },
-  { url: 'https://www.instagram.com/reel/DZb_cTUS6_-/', label: 'Chikmagalur', photo: 'mullayanagiri' },
-  { url: 'https://www.instagram.com/reel/DZusQbTp6u3/', label: 'Shimoga' },
-  { url: 'https://www.instagram.com/reel/Ddtf6PpJxhf/', label: 'Gokarna · Murudeshwara', photo: 'gokarna' },
-  { url: 'https://www.instagram.com/reel/C7Ynd7LSlS8/', label: 'Karwar', photo: 'karwar' },
-  { url: 'https://www.instagram.com/reel/DQe73QrDTY_/', label: 'Goa', photo: 'goa' },
-  { url: 'https://www.instagram.com/reel/Dg2pYuvIjjy/', label: 'Goa', photo: 'goa' },
-  { url: 'https://www.instagram.com/reel/Dfs-bVfvmZ7/', label: 'Tirupati', photo: 'tirupati' },
-  { url: 'https://www.instagram.com/reel/DRZjl5oEoHt/', label: 'Kedarnath', photo: 'kedarnath' },
-  { url: 'https://www.instagram.com/reel/DfZdTk0NkSA/', label: 'Badami', photo: 'badami' },
-  { url: 'https://www.instagram.com/reel/DTbwUQ1EmnS/', label: 'Mysore', photo: 'mysorePalace' },
-];
