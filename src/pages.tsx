@@ -510,7 +510,7 @@ export function HomePage() {
   const fareSummary = [
     { icon: fareIcons.flight, label: 'Airport Sedan', price: airportFrom, href: '/airport-cabs' },
     { icon: fareIcons.local, label: 'Local cab · 4 hrs / 40 km', price: localFrom, href: '/local-packages' },
-    { icon: fareIcons.trip, label: 'One-day Mysore trip', price: mysore.fromPrice ?? 6000, href: '/packages/one-day-mysore' },
+    { icon: fareIcons.trip, label: 'One-day Mysore trip', price: mysore.fromPrice ?? 3999, href: '/packages/one-day-mysore' },
   ];
 
   return (
@@ -633,7 +633,7 @@ export function HomePage() {
         <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-10">
           <PhotoFigure photo={photos.mysorePalace} />
           <div>
-            <FareBaseline amount={mysore.fromPrice ?? 6000} unit="per vehicle" />
+            <FareBaseline amount={mysore.fromPrice ?? 3999} unit="per vehicle" />
             <p className="mh-route-detail mt-1">1 day, Bangalore to Bangalore</p>
             <div className="mt-5">{mysore.places && <PlacesList places={mysore.places} />}</div>
             <dl className="mh-fare-surface mt-6">
@@ -705,29 +705,13 @@ export function HomePage() {
             ))}
           </div>
           <p className="mt-8 max-w-[62ch]">
-            Pondicherry, Tirupati, Rameshwaram, Badami, Gokarna, Ooty and other destinations are
-            priced on enquiry.
+            Pondicherry, Rameshwaram, Badami, Gokarna and other destinations are priced on enquiry. Wayanad, Shimoga, Udupi, Tirupati and Dharmasthala packages now show poster prices by vehicle.
           </p>
           <p className="mt-4">
             <ArrowLink href="/destinations">See more destinations</ArrowLink>
           </p>
         </Section>
       </div>
-      {/* 7. Trip reels */}
-      <Section
-        kicker="Instagram"
-        title="Trip reels"
-        intro="See the places before you book — short reels from our Bangalore, Mysore, Coorg and Goa trips."
-      >
-        <div className="mh-reel-grid">
-          {reels.slice(0, 8).map((reel) => (
-            <ReelCard key={reel.url} reel={reel} />
-          ))}
-        </div>
-        <p className="mt-6">
-          <ArrowLink href="/reels">Watch all trip reels</ArrowLink>
-        </p>
-      </Section>
       {/* 8. Payment */}
       <Section
         kicker="Payment"
@@ -1324,7 +1308,7 @@ export function DestinationsPage() {
               </p>
               <FareBaseline
                 className="mt-3"
-                amount={mysore.fromPrice ?? 6000}
+                amount={mysore.fromPrice ?? 3999}
                 unit="per vehicle"
                 small
               />
