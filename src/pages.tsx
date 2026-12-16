@@ -121,7 +121,7 @@ function PhotoFigure({
           alt={photo.alt}
           width={img.width ?? width}
           height={img.height ?? height}
-          className={`${aspect} h-auto w-full object-cover object-center`}
+          className={`${aspect} h-auto w-full object-center ${photo.fit === 'contain' ? 'bg-[#faf6ef] object-contain' : 'object-cover'}`}
           loading={eager ? 'eager' : 'lazy'}
           fetchPriority={eager ? 'high' : undefined}
         />
@@ -368,7 +368,7 @@ function PackageCard({ pkg }: { pkg: PackageInfo }) {
           alt=""
           width={img.width ?? 960}
           height={img.height ?? 540}
-          className="aspect-[16/9] h-auto w-full object-cover object-center"
+          className={`aspect-[16/9] h-auto w-full object-cover ${pkg.photo.fit === 'contain' ? 'object-top' : 'object-center'}`}
           loading="lazy"
         />
       </div>
@@ -784,7 +784,7 @@ export function HomePage() {
       {/* 3. One-day Mysore */}
       <Section title="One-day Mysore trip from Bangalore">
         <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-10">
-          <PhotoFigure photo={photos.mysorePalace} />
+          <PhotoFigure photo={clientGalleries['one-day-mysore'][0]} />
           <div>
             <FareBaseline amount={mysore.fromPrice ?? 3999} unit="per vehicle" />
             <p className="mh-route-detail mt-1">1 day, Bangalore to Bangalore</p>
@@ -853,7 +853,7 @@ export function HomePage() {
               <ArrowLink href="/packages/nandi-hills-isha">View itinerary and fares</ArrowLink>
             </WaRow>
           </div>
-          <PhotoFigure photo={photos.nandiHills} />
+          <PhotoFigure photo={clientGalleries['nandi-hills-isha'][4]} />
         </div>
       </Section>
 
@@ -1265,7 +1265,7 @@ export function PackagePage({ pkg }: { pkg: PackageInfo }) {
               <ArrowLink href="/contact#payment">Pay by UPI</ArrowLink>
             </div>
           </div>
-          <PhotoFigure photo={pkg.photo} aspect="aspect-[16/9]" width={1536} height={1024} eager />
+          <PhotoFigure photo={pkg.photo} aspect={pkg.photo.fit === 'contain' ? 'aspect-[4/3]' : 'aspect-[16/9]'} width={1536} height={1024} eager />
         </div>
       </section>
 
@@ -1309,7 +1309,7 @@ export function PackagePage({ pkg }: { pkg: PackageInfo }) {
                   width={photo.width}
                   height={photo.height}
                   loading="lazy"
-                  className={`aspect-[4/3] h-auto w-full ${photo.fit === 'contain' ? 'object-contain bg-[#faf6ef]' : 'object-cover'}`}
+                  className={`${photo.fit === 'contain' && (photo.height ?? 0) > photo.width ? 'aspect-[3/4]' : 'aspect-[4/3]'} h-auto w-full ${photo.fit === 'contain' ? 'object-contain bg-[#faf6ef]' : 'object-cover'}`}
                 />
                 <figcaption className="px-3 py-2 text-[13px] leading-5 text-body">{photo.caption}</figcaption>
               </figure>
@@ -1387,7 +1387,8 @@ export function PackagePage({ pkg }: { pkg: PackageInfo }) {
 
 export function DestinationsPage() {
   const mysore = packages.find((pkg) => pkg.slug === 'one-day-mysore') ?? packages[0];
-  const mysoreImg = photoImgProps(photos.mysorePalace, DESTINATION_SIZES);
+  const mysorePhoto = clientGalleries['one-day-mysore'][0];
+  const mysoreImg = photoImgProps(mysorePhoto, DESTINATION_SIZES);
   return (
     <>
       <Breadcrumbs trail={[{ href: '/destinations', label: 'Destinations' }]} />
@@ -1403,7 +1404,7 @@ export function DestinationsPage() {
           <article className="mh-destination-card">
             <TravelImage
               {...mysoreImg}
-              alt={photos.mysorePalace.alt}
+              alt={mysorePhoto.alt}
               width={mysoreImg.width ?? 1536}
               height={mysoreImg.height ?? 1024}
               className="aspect-[16/9] h-auto w-full object-cover object-center"
