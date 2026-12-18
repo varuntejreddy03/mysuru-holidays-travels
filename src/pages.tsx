@@ -853,7 +853,7 @@ export function HomePage() {
               <ArrowLink href="/packages/nandi-hills-isha">View itinerary and fares</ArrowLink>
             </WaRow>
           </div>
-          <PhotoFigure photo={clientGalleries['nandi-hills-isha'][4]} />
+          <PhotoFigure photo={clientGalleries['nandi-hills-isha'][2]} />
         </div>
       </Section>
 
@@ -867,7 +867,7 @@ export function HomePage() {
             ))}
           </div>
           <p className="mt-8 max-w-[62ch]">
-            All packages above show vehicle prices. Pondicherry, Rameshwaram, Badami, Gokarna and other destinations without a listed package are priced on enquiry.
+            Packages with listed vehicle prices show them on their page; the rest are priced on enquiry. Pondicherry, Rameshwaram, Badami, Gokarna and other destinations without a listed package are priced on enquiry.
           </p>
           <p className="mt-4">
             <ArrowLink href="/destinations">See more destinations</ArrowLink>
@@ -1298,7 +1298,7 @@ export function PackagePage({ pkg }: { pkg: PackageInfo }) {
       {clientGalleries[pkg.slug] && (
         <Section title="Places in pictures">
           <p className="mh-support mb-5 max-w-[62ch]">
-            Photos and posters shared by Mysuru Holidays Travels for this trip.
+            Photos shared by Mysuru Holidays Travels for this trip.
           </p>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
             {clientGalleries[pkg.slug].map((photo) => (
