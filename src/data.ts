@@ -316,6 +316,18 @@ export const clientGalleries: Record<string, Photo[]> = {
     clientPhoto('murudeshwara-yana-jog-13.webp', 985, 571, "Mirjan Fort bastion", 'cover'),
     clientPhoto('murudeshwara-yana-jog-14.webp', 907, 720, "Jog Falls", 'cover'),
   ],
+  'lepakshi': [
+    clientPhoto('lepakshi-1.webp', 919, 549, "Naga Linga, Lepakshi temple", 'cover'),
+    clientPhoto('lepakshi-2.webp', 938, 682, "Big Nandi, Lepakshi", 'cover'),
+    clientPhoto('lepakshi-3.webp', 685, 1000, "Footprint carving, Lepakshi temple", 'cover'),
+    clientPhoto('lepakshi-4.webp', 1000, 999, "Ganesha carving, Lepakshi temple", 'cover'),
+    clientPhoto('lepakshi-5.webp', 990, 700, "Veerabhadra Temple, Lepakshi", 'cover'),
+    clientPhoto('lepakshi-6.webp', 971, 777, "Kalyan Mantapa pillars, Lepakshi", 'cover'),
+    clientPhoto('lepakshi-7.webp', 773, 1000, "Temple gopuram through the arch, Lepakshi", 'cover'),
+    clientPhoto('lepakshi-8.webp', 973, 717, "Temple pillars and water, Lepakshi", 'cover'),
+    clientPhoto('lepakshi-9.webp', 618, 1000, "Carved pillar, Lepakshi temple", 'cover'),
+    clientPhoto('lepakshi-10.webp', 729, 1000, "Jatayu statue near Lepakshi", 'cover'),
+  ],
 };
 
 export const VEHICLES = ['Sedan', 'Maruti Ertiga', 'Innova Crysta', 'Tempo Traveller'] as const;
@@ -756,6 +768,28 @@ export const packages: PackageInfo[] = [
     cardPlaces: ['Murudeshwara', 'Yana', 'Jog Falls', 'Mirjan Fort'],
     note: 'Share your travel date, pickup point and group size on WhatsApp. Days, route and fare are confirmed there. Water activities shown in the photos are subject to availability; ask what is included when you enquire.',
   },
+  {
+    slug: 'lepakshi',
+    name: 'Lepakshi temple one-day trip from Bangalore',
+    heading: 'Lepakshi temple one-day trip from Bangalore',
+    start: 'Bangalore',
+    summary: 'Bangalore to Lepakshi temple one-day trip by cab, priced by vehicle. Toll and parking separate.',
+    charges: 'Toll and parking (TP) separate for every vehicle price below.',
+    duration: 'One day, Bangalore to Bangalore',
+    tripLength: 'Day trips',
+    photo: clientGalleries['lepakshi'][1],
+    fromPrice: 5000,
+    priceNote: 'Toll and parking separate. Confirm pickup point and total fare on WhatsApp.',
+    places: ['Lepakshi Veerabhadra Temple', 'Big Nandi', 'Hanging pillar', 'Kalyan Mantapa', 'Naga Linga', 'Jatayu statue side'],
+    cardPlaces: ['Veerabhadra Temple', 'Big Nandi', 'Hanging pillar'],
+    priceRows: [
+      { vehicle: 'Sedan', options: [{ label: 'One day — TP separate', price: 5000 }] },
+      { vehicle: 'Maruti Ertiga', options: [{ label: 'One day — TP separate', price: 7499 }] },
+      { vehicle: 'Innova Crysta', options: [{ label: 'One day — TP separate', price: 9499 }] },
+      { vehicle: 'Tempo Traveller', options: [{ label: 'One day — TP separate', price: 11000 }] },
+    ],
+    note: 'Prices as shared: Sedan ₹5,000, Maruti Ertiga ₹7,499, Innova Crysta ₹9,499, Tempo Traveller ₹11,000, toll and parking separate. Share your travel date, pickup point and group size on WhatsApp to book.',
+  },
 ];
 
 
@@ -773,7 +807,6 @@ export const destinations: Destination[] = [
   { name: 'Tumakuru', photo: photos.tumakuru, line: 'Devarayanadurga and the Tumakuru side temples.' },
   { name: 'Karwar', photo: photos.karwar, line: 'Beaches on the north Karnataka coast.' },
   { name: 'Gokarna and Murudeshwara', photo: photos.gokarna, line: 'Round trip covering Gokarna beaches and Murudeshwara temple.' },
-  { name: 'Lepakshi', photo: photos.lepakshi, line: 'Veerabhadra temple, the hanging pillar and the big Nandi.' },
   { name: 'Arunachala', photo: photos.arunachala, line: 'Arunachalesvara Temple at Tiruvannamalai.' },
 ];
 
