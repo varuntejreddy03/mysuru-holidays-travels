@@ -1562,6 +1562,8 @@
 
 /* ---- Wow homepage: cinematic hero, route map, showcase, sticky WA ---- */
 .mh-hero-slide{opacity:0;transition:opacity .7s ease;pointer-events:none}
+.mh-hero-slide.is-base{opacity:1}
+.mh-hero-slide.is-active{z-index:1}
 .mh-hero-slide.is-active{opacity:1}
 @media(prefers-reduced-motion:no-preference){
   .mh-hero-slide.is-active{animation:mh-kenburns 7s ease-out both}
@@ -1583,8 +1585,7 @@
 .mh-route-map__label{fill:#fff;font-family:var(--font-display);font-weight:800;font-size:21px}
 .mh-route-map__start{fill:#ffb27a;font-family:var(--font-display);font-weight:800;font-size:19px}
 @media(prefers-reduced-motion:no-preference){
-  .mh-route-map__line{clip-path:inset(0 100% 0 0);transition:clip-path 2.4s var(--ease-out)}
-  .mh-route-map.is-in .mh-route-map__line{clip-path:inset(0 0 0 0)}
+  .mh-route-map.is-in .mh-route-map__line{animation:mh-route-dash 1.6s linear infinite}
 }
 .mh-route-chips{display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;margin:1.1rem 0 0;padding:0}
 .mh-route-chips a{display:inline-flex;align-items:center;gap:.55rem;min-height:48px;padding:.55rem 1rem;border-radius:999px;border:1px solid rgb(255 255 255/.3);color:#fff;text-decoration:none;font-weight:700;transition:background .2s ease,transform .2s var(--ease-out)}
@@ -1623,3 +1624,5 @@
   .mh-hero-slide{transition:none}
   .mh-sticky-wa{transition:none}
 }
+
+@keyframes mh-route-dash{to{stroke-dashoffset:-13}}

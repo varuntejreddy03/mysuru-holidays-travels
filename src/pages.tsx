@@ -555,7 +555,7 @@ function BookingHero({ fareSummary }: { fareSummary: { icon: string; label: stri
       {ROTATING.map((dest, i) => (
         <img
           key={dest.slug}
-          className={`mh-booking-hero__bg mh-hero-slide ${i === index ? 'is-active' : ''}`}
+          className={`mh-booking-hero__bg mh-hero-slide ${i === 0 ? 'is-base' : ''} ${i === index ? 'is-active' : ''}`}
           src={dest.photo}
           srcSet={'srcSet' in dest ? dest.srcSet : undefined}
           sizes="100vw"
@@ -832,7 +832,7 @@ function Showcase() {
         {items.map((pkg) => (
           <article key={pkg.slug} className="mh-showcase-card">
             <a href={`/packages/${pkg.slug}`} className="mh-showcase-card__media" aria-label={`View ${pkg.heading}`}>
-              <TravelImage src={pkg.photo.src} srcSet={pkg.photo.srcSet} sizes="(min-width: 1024px) 420px, 82vw" alt={pkg.photo.alt} width={pkg.photo.width} height={pkg.photo.height ?? 720} loading="lazy" />
+              <TravelImage src={pkg.photo.src} srcSet={pkg.photo.srcSet} sizes="(min-width: 1024px) 420px, 82vw" alt={pkg.photo.alt} width={pkg.photo.width} height={pkg.photo.height ?? 720} loading="eager" />
               <span className="mh-showcase-card__fare">{pkg.fromPrice ? `from ${inr(pkg.fromPrice)}` : 'fare on enquiry'}</span>
             </a>
             <div className="mh-showcase-card__body">
