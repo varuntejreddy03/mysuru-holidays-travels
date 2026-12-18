@@ -297,6 +297,38 @@ export const clientGalleries: Record<string, Photo[]> = {
     clientPhoto('tirupati-4.webp', 1000, 580, "Hanuman statue, Tirupati side", 'cover'),
     clientPhoto('tirupati-5.webp', 962, 307, "Tirupati places (client collage)", 'contain'),
   ],
+
+  'chitradurga': [
+    clientPhoto('chitradurga-1.webp', 961, 1026, "Temple tower, Chitradurga", 'cover'),
+    clientPhoto('chitradurga-2.webp', 931, 639, "Historic colonnade, Chitradurga", 'cover'),
+    clientPhoto('chitradurga-3.webp', 269, 177, "Chitradurga places (client poster)", 'contain'),
+    clientPhoto('chitradurga-4.webp', 986, 592, "Fort gate and stone walls, Chitradurga", 'cover'),
+    clientPhoto('chitradurga-5.webp', 965, 755, "Chitradurga entrance", 'cover'),
+    clientPhoto('chitradurga-6.webp', 978, 650, "Fort bastion among boulders, Chitradurga", 'cover'),
+    clientPhoto('chitradurga-7.webp', 963, 683, "Stone steps inside the fort, Chitradurga", 'cover'),
+    clientPhoto('chitradurga-8.webp', 931, 608, "Lake and fort walls, Chitradurga", 'cover'),
+    clientPhoto('chitradurga-9.webp', 870, 1173, "Path to the fort, Chitradurga", 'cover'),
+    clientPhoto('chitradurga-10.webp', 816, 1185, "Fort interiors (client collage)", 'contain'),
+    clientPhoto('chitradurga-11.webp', 634, 1156, "Rock passage, Chitradurga Fort", 'cover'),
+    clientPhoto('chitradurga-12.webp', 991, 767, "Chitradurga Fort hill", 'cover'),
+    clientPhoto('chitradurga-13.webp', 943, 683, "Historic colonnade, Chitradurga", 'cover'),
+  ],
+  'hampi': [
+    clientPhoto('hampi-1.webp', 1000, 972, "Coracle on the Tungabhadra, Hampi", 'cover'),
+    clientPhoto('hampi-2.webp', 1000, 731, "Arched historic structure, Hampi", 'cover'),
+    clientPhoto('hampi-3.webp', 1000, 1506, "Temple pillar, Hampi", 'cover'),
+    clientPhoto('hampi-4.webp', 1000, 747, "Carved temple wall, Hampi", 'cover'),
+    clientPhoto('hampi-5.webp', 1000, 777, "Queen's Bath side, Hampi", 'cover'),
+    clientPhoto('hampi-6.webp', 945, 768, "Lotus Mahal courtyard side, Hampi", 'cover'),
+    clientPhoto('hampi-7.webp', 1000, 1224, "Shree Badavilinga Gudi (client poster)", 'contain'),
+    clientPhoto('hampi-8.webp', 1000, 731, "Stepped tank, Hampi", 'cover'),
+    clientPhoto('hampi-9.webp', 985, 1344, "Temple stone carvings, Hampi", 'cover'),
+    clientPhoto('hampi-10.webp', 840, 1114, "Lakshmi Narasimha, Hampi", 'cover'),
+    clientPhoto('hampi-11.webp', 995, 695, "Sasivekalu Ganesha side, Hampi", 'cover'),
+    clientPhoto('hampi-12.webp', 985, 644, "Elephant stables, Hampi", 'cover'),
+    clientPhoto('hampi-13.webp', 904, 745, "Top tourist places in Hampi (client poster)", 'contain'),
+    clientPhoto('hampi-14.webp', 948, 666, "Stone chariot, Vittala Temple, Hampi", 'cover'),
+  ],
 };
 
 export const VEHICLES = ['Sedan', 'Maruti Ertiga', 'Innova Crysta', 'Tempo Traveller'] as const;
@@ -686,6 +718,43 @@ export const packages: PackageInfo[] = [
     ],
     note: 'Tell us your travel date, pickup point and group size. The final route is confirmed on WhatsApp.',
   },
+
+  {
+    slug: 'chitradurga',
+    name: 'Chitradurga cab package from Bangalore',
+    heading: 'Chitradurga cab package from Bangalore',
+    start: 'Bangalore',
+    summary: 'Chitradurga tourism place trip by cab. Prices as shared by us: Sedan 8000, Maruti Ertiga two days 9500, Innova Crysta 12500. Please confirm the trip days for each vehicle when you book.',
+    charges: 'Toll and parking separate. Please confirm the trip days for each vehicle price on WhatsApp.',
+    duration: 'Days to confirm on WhatsApp (Ertiga price shared for two days)',
+    tripLength: 'Multi-day',
+    photo: clientGalleries['chitradurga'][11],
+    fromPrice: 8000,
+    priceNote: 'Toll and parking separate. Please confirm the trip days for each vehicle price on WhatsApp.',
+    places: ['Chitradurga Fort', 'Fort gates and stone walls', 'Temple side', 'Rock passages and viewpoints'],
+    cardPlaces: ['Chitradurga Fort', 'Stone walls', 'Temple side'],
+    priceRows: [
+      { vehicle: 'Sedan', options: [{ label: 'Package — confirm days', price: 8000 }] },
+      { vehicle: 'Maruti Ertiga', options: [{ label: 'Two days', price: 9500 }] },
+      { vehicle: 'Innova Crysta', options: [{ label: 'Package — confirm days', price: 12500 }] },
+    ],
+    note: 'Prices as shared: Sedan 8000, Maruti Ertiga two days 9500, Innova Crysta 12500, toll and parking separate. Confirm days, route and total fare on WhatsApp before booking.',
+  },
+  {
+    slug: 'hampi',
+    name: 'Hampi cab package from Bangalore',
+    heading: 'Hampi cab package from Bangalore',
+    start: 'Bangalore',
+    summary: 'Hampi historical temple trip by cab from Bangalore. Send your travel date, pickup point and group size on WhatsApp for the fare.',
+    charges: 'Fare on enquiry. Confirm toll, parking and driver bata when you book on WhatsApp.',
+    duration: 'Days confirmed on WhatsApp',
+    tripLength: 'Multi-day',
+    photo: clientGalleries['hampi'][13],
+    priceNote: 'Fare on enquiry. Confirm toll, parking and driver bata when you book on WhatsApp.',
+    places: ['Virupaksha Temple', 'Vittala Temple and stone chariot', 'Lotus Mahal', 'Hazara Rama Temple', 'Matanga Hill', 'Tungabhadra river side', 'Badavilinga Gudi', 'Elephant stables'],
+    cardPlaces: ['Virupaksha Temple', 'Stone chariot', 'Lotus Mahal', 'Hazara Rama Temple'],
+    note: 'Share your travel date, pickup point and group size on WhatsApp. Days, route and fare are confirmed there.',
+  },
 ];
 
 export interface Destination {
@@ -699,7 +768,6 @@ export const destinations: Destination[] = [
   { name: 'Rameshwaram', photo: photos.rameshwaram, line: 'Ramanathaswamy Temple and the Pamban bridge side.' },
   { name: 'Kedarnath', photo: photos.kedarnath, line: 'Ask us how the Kedarnath trip is arranged.' },
   { name: 'Badami and Pattadakal', photo: photos.badami, line: 'Cave temples and the Pattadakal temple group, one road trip.' },
-  { name: 'Chitradurga', photo: photos.chitradurga, line: 'The fort and its seven walls of stone.' },
   { name: 'Tumakuru', photo: photos.tumakuru, line: 'Devarayanadurga and the Tumakuru side temples.' },
   { name: 'Karwar', photo: photos.karwar, line: 'Beaches on the north Karnataka coast.' },
   { name: 'Gokarna and Murudeshwara', photo: photos.gokarna, line: 'Round trip covering Gokarna beaches and Murudeshwara temple.' },
@@ -759,7 +827,7 @@ export const fleet = [
 export const faqs = [
   {
     q: 'Are toll and parking included in the package price?',
-    a: 'For Coorg, Chikmagalur, Goa, Ooty and the 2 to 10 day vehicle hire, toll and parking are separate from the fare. For the one-day Mysore and Nandi Hills trips and the newer poster packages (Wayanad, Shimoga, Udupi, Tirupati, Dharmasthala), confirm which charges are included when you book on WhatsApp. The waterfalls day trip is priced on enquiry.',
+    a: 'For Coorg, Chikmagalur, Goa, Ooty and the 2 to 10 day vehicle hire, toll and parking are separate from the fare. For the one-day Mysore and Nandi Hills trips and the newer poster packages (Wayanad, Shimoga, Udupi, Tirupati, Dharmasthala, Chitradurga, Hampi), confirm which charges are included when you book on WhatsApp. The waterfalls day trip is priced on enquiry.',
   },
   {
     q: 'What is driver bata, and is it extra?',
