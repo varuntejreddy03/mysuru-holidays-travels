@@ -749,7 +749,7 @@ const ROUTE_NODES = [
   { slug: 'chitradurga', name: 'Chitradurga', x: 612, y: 212 },
   { slug: 'murudeshwara-yana-jog-mirjan', name: 'Murudeshwara', x: 176, y: 168 },
 ];
-const ROUTE_PATH = 'M724 322 C660 352 612 366 560 368 C492 370 430 360 372 344 C300 324 430 150 528 108 C576 88 596 150 612 212 C626 268 300 190 176 168';
+const ROUTE_PATH = 'M724 322 C660 352 612 366 560 368 C492 370 430 360 372 344 C300 326 220 252 176 168 C148 112 420 82 528 108 C578 120 598 162 612 212 C626 254 678 292 724 322';
 
 function WowRoute() {
   const ref = useRef<HTMLDivElement>(null);
@@ -776,7 +776,7 @@ function WowRoute() {
         </p>
         <div ref={ref} className={`mh-route-map ${inView ? 'is-in' : ''}`}>
           <svg viewBox="0 0 900 420" role="img" aria-label="Stylised route map: Bangalore to Mysore, Coorg, Hampi, Chitradurga and Murudeshwara" preserveAspectRatio="xMidYMid meet">
-            <path d={ROUTE_PATH} fill="none" stroke="rgb(255 255 255 / .18)" strokeWidth="10" strokeLinecap="round" />
+            <path d={ROUTE_PATH} fill="none" stroke="rgb(255 255 255 / .14)" strokeWidth="7" strokeLinecap="round" />
             <path className="mh-route-map__line" d={ROUTE_PATH} fill="none" stroke="#f47a31" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="1 12" />
             <circle cx="724" cy="322" r="10" fill="#fff" stroke="#201b17" strokeWidth="3" />
             <text x="724" y="300" textAnchor="middle" className="mh-route-map__start">Bangalore</text>

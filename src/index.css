@@ -1561,14 +1561,14 @@
 .mh-two-steps span{display:block;margin-top:.25rem;color:var(--color-body);font-size:.9375rem;line-height:1.5}
 
 /* ---- Wow homepage: cinematic hero, route map, showcase, sticky WA ---- */
-.mh-hero-slide{opacity:0;transition:opacity 1.1s ease;pointer-events:none}
+.mh-hero-slide{opacity:0;transition:opacity .7s ease;pointer-events:none}
 .mh-hero-slide.is-active{opacity:1}
 @media(prefers-reduced-motion:no-preference){
   .mh-hero-slide.is-active{animation:mh-kenburns 7s ease-out both}
 }
 @keyframes mh-kenburns{from{transform:scale(1.08)}to{transform:scale(1)}}
 .mh-hero-dots{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.1rem}
-.mh-hero-dots button{min-height:44px;padding:.45rem .9rem;border-radius:999px;border:1px solid rgb(255 255 255/.55);background:rgb(32 27 23/.55);color:#fff;font-weight:700;font-size:.875rem;cursor:pointer;transition:background .2s ease,transform .2s var(--ease-out)}
+.mh-hero-dots button{min-height:44px;padding:.45rem .9rem;border-radius:999px;border:1px solid rgb(255 255 255/.55);background:rgb(32 27 23/.55);color:#fff;font-weight:700;font-size:.875rem;cursor:pointer;transition:background .2s ease,color .2s ease,transform .2s var(--ease-out)}
 .mh-hero-dots button:hover{transform:translateY(-2px)}
 .mh-hero-dots button.is-active{background:var(--color-brand);color:#201b17;border-color:#201b17}
 .mh-hero-caption{margin-top:.6rem;font-size:.8125rem;color:#f3e9d8}
