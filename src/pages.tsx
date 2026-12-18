@@ -502,11 +502,10 @@ function AirportScene({ className = '' }: { className?: string }) {
    rotating destination synced to the booking form (2). Route-draw (3)
    sits in the packages section below. Reduced motion = static. */
 const ROTATING = [
-  { slug: 'one-day-mysore', name: 'Mysore', photo: '/images/mysore-palace.webp', srcSet: '/images/mysore-palace-small.webp 768w, /images/mysore-palace.webp 1536w', caption: 'Mysore Palace (illustrative scene)' },
-  { slug: 'coorg', name: 'Coorg', photo: '/images/coorg-coffee.webp', srcSet: '/images/coorg-coffee-small.webp 768w, /images/coorg-coffee.webp 1536w', caption: 'Coffee estate, Coorg (illustrative scene)' },
-  { slug: 'chitradurga', name: 'Chitradurga', photo: '/images/client/chitradurga-12.webp', caption: 'Chitradurga Fort — photo shared by Mysuru Holidays Travels' },
-  { slug: 'hampi', name: 'Hampi', photo: '/images/client/hampi-14.webp', caption: 'Stone chariot, Hampi — photo shared by Mysuru Holidays Travels' },
-  { slug: 'murudeshwara-yana-jog-mirjan', name: 'Murudeshwara', photo: '/images/client/murudeshwara-yana-jog-14.webp', caption: 'Jog Falls — photo shared by Mysuru Holidays Travels' },
+  { slug: 'one-day-mysore', name: 'Mysore' },
+  { slug: 'coorg', name: 'Coorg' },
+  { slug: 'ooty', name: 'Ooty' },
+  { slug: 'wayanad', name: 'Wayanad' },
 ];
 
 function BookingHero({ fareSummary }: { fareSummary: { icon: string; label: string; price: number; href: string }[] }) {
@@ -524,7 +523,7 @@ function BookingHero({ fareSummary }: { fareSummary: { icon: string; label: stri
     const id = window.setInterval(() => {
       if (document.hidden) return;
       setIndex((i) => (i + 1) % ROTATING.length);
-    }, 3600);
+    }, 2800);
     return () => window.clearInterval(id);
   }, [paused, touched]);
 
@@ -552,22 +551,18 @@ function BookingHero({ fareSummary }: { fareSummary: { icon: string; label: stri
 
   return (
     <section className="mh-booking-hero">
-      {ROTATING.map((dest, i) => (
-        <img
-          key={dest.slug}
-          className={`mh-booking-hero__bg mh-hero-slide ${i === 0 ? 'is-base' : ''} ${i === index ? 'is-active' : ''}`}
-          src={dest.photo}
-          srcSet={'srcSet' in dest ? dest.srcSet : undefined}
-          sizes="100vw"
-          alt=""
-          aria-hidden="true"
-          width={1536}
-          height={1024}
-          fetchPriority={i === 0 ? 'high' : undefined}
-          loading="eager"
-          decoding="async"
-        />
-      ))}
+      <img
+        className="mh-booking-hero__bg"
+        src={photos.mysorePalace.src}
+        srcSet={photos.mysorePalace.srcSet}
+        sizes="100vw"
+        alt=""
+        aria-hidden="true"
+        width={1536}
+        height={1024}
+        fetchPriority="high"
+        decoding="async"
+      />
       <div className="mh-booking-hero__scrim" aria-hidden="true" />
       <div className="mh-container mh-booking-hero__grid">
         <div className="mh-booking-hero__copy">
@@ -584,9 +579,7 @@ function BookingHero({ fareSummary }: { fareSummary: { icon: string; label: stri
             <span key={current.slug} className="mh-rotating-pill">{current.name}</span>
             {currentPkg?.fromPrice ? (
               <span className="mh-booking-hero__from"> from <strong>{inr(currentPkg.fromPrice)}</strong> per vehicle</span>
-            ) : (
-              <span className="mh-booking-hero__from"> fare on enquiry</span>
-            )}
+            ) : null}
           </p>
           <p className="mh-booking-hero__lead">
             Airport pickups and drops, local cabs and Bangalore-to-Bangalore tour packages.
@@ -601,21 +594,6 @@ function BookingHero({ fareSummary }: { fareSummary: { icon: string; label: stri
             <li>Bangalore &amp; Mysore</li>
             <li>Per-vehicle fares</li>
           </ul>
-          <div className="mh-hero-dots" role="group" aria-label="Hero destinations">
-            {ROTATING.map((dest, i) => (
-              <button
-                key={dest.slug}
-                type="button"
-                className={i === index ? 'is-active' : ''}
-                aria-label={`Show ${dest.name}`}
-                aria-pressed={i === index}
-                onClick={() => { setIndex(i); setTouched(false); }}
-              >
-                {dest.name}
-              </button>
-            ))}
-          </div>
-          <p key={current.slug} className="mh-hero-caption">{current.caption}</p>
         </div>
 
         <form
@@ -741,135 +719,6 @@ function RouteDraw() {
   );
 }
 
-/* Wow: animated Karnataka route map + package showcase + sticky WhatsApp */
-const ROUTE_NODES = [
-  { slug: 'one-day-mysore', name: 'Mysore', x: 560, y: 368 },
-  { slug: 'coorg', name: 'Coorg', x: 372, y: 344 },
-  { slug: 'hampi', name: 'Hampi', x: 528, y: 108 },
-  { slug: 'chitradurga', name: 'Chitradurga', x: 612, y: 212 },
-  { slug: 'murudeshwara-yana-jog-mirjan', name: 'Murudeshwara', x: 176, y: 168 },
-];
-const ROUTE_PATH = 'M724 322 C660 352 612 366 560 368 C492 370 430 360 372 344 C300 326 220 252 176 168 C148 112 420 82 528 108 C578 120 598 162 612 212 C626 254 678 292 724 322';
-
-function WowRoute() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [inView, setInView] = useState(false);
-  const [motionOk, setMotionOk] = useState(false);
-  useEffect(() => {
-    setMotionOk(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') { setInView(true); return; }
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { setInView(true); io.disconnect(); }
-    }, { threshold: 0.25 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <section className="mh-wow-route" aria-label="Routes across Karnataka">
-      <div className="mh-container">
-        <p className="mh-kicker mh-wow-kicker">One cab. Whole Karnataka.</p>
-        <AnimatedHeading text="Mysore to Murudeshwara, we drive the route" className="mh-h2 mh-wow-title" />
-        <p className="mh-wow-lead">
-          Palace mornings in Mysore, coffee hills in Coorg, stone chariots in Hampi, fort walls in
-          Chitradurga and Jog Falls on the coast — pick a place, the fare is per vehicle.
-        </p>
-        <div ref={ref} className={`mh-route-map ${inView ? 'is-in' : ''}`}>
-          <svg viewBox="0 0 900 420" role="img" aria-label="Stylised route map: Bangalore to Mysore, Coorg, Hampi, Chitradurga and Murudeshwara" preserveAspectRatio="xMidYMid meet">
-            <path d={ROUTE_PATH} fill="none" stroke="rgb(255 255 255 / .14)" strokeWidth="7" strokeLinecap="round" />
-            <path className="mh-route-map__line" d={ROUTE_PATH} fill="none" stroke="#f47a31" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="1 12" />
-            <circle cx="724" cy="322" r="10" fill="#fff" stroke="#201b17" strokeWidth="3" />
-            <text x="724" y="300" textAnchor="middle" className="mh-route-map__start">Bangalore</text>
-            {ROUTE_NODES.map((node) => (
-              <g key={node.slug}>
-                <circle cx={node.x} cy={node.y} r="9" fill="#f47a31" stroke="#fff" strokeWidth="3" />
-                <text x={node.x} y={node.y - 20} textAnchor="middle" className="mh-route-map__label">{node.name}</text>
-              </g>
-            ))}
-            {motionOk && inView && (
-              <circle r="7" fill="#fff" stroke="#a5410a" strokeWidth="3">
-                <animateMotion dur="16s" repeatCount="indefinite" path={ROUTE_PATH} />
-              </circle>
-            )}
-          </svg>
-        </div>
-        <ul className="mh-route-chips">
-          {ROUTE_NODES.map((node) => {
-            const pkg = packages.find((p) => p.slug === node.slug);
-            return (
-              <li key={node.slug}>
-                <a href={`/packages/${node.slug}`}>
-                  <strong>{node.name}</strong>
-                  <span>{pkg?.fromPrice ? `from ${inr(pkg.fromPrice)}` : 'fare on enquiry'}</span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-function Showcase() {
-  const track = useRef<HTMLDivElement>(null);
-  const slugs = ['one-day-mysore', 'coorg', 'hampi', 'chitradurga', 'murudeshwara-yana-jog-mirjan', 'wayanad'];
-  const items = slugs.map((s) => packages.find((p) => p.slug === s)).filter(Boolean) as PackageInfo[];
-  const scrollBy = (dir: number) => track.current?.scrollBy({ left: dir * 340, behavior: 'smooth' });
-  return (
-    <section className="mh-showcase" aria-label="Package showcase">
-      <div className="mh-container mh-showcase__head">
-        <div>
-          <p className="mh-kicker">Package showcase</p>
-          <AnimatedHeading text="Trips people ask for first" className="mh-h2" />
-        </div>
-        <div className="mh-showcase__nav">
-          <button type="button" onClick={() => scrollBy(-1)} aria-label="Previous packages">←</button>
-          <button type="button" onClick={() => scrollBy(1)} aria-label="Next packages">→</button>
-        </div>
-      </div>
-      <div ref={track} className="mh-showcase__track" tabIndex={0} aria-label="Scrollable package cards">
-        {items.map((pkg) => (
-          <article key={pkg.slug} className="mh-showcase-card">
-            <a href={`/packages/${pkg.slug}`} className="mh-showcase-card__media" aria-label={`View ${pkg.heading}`}>
-              <TravelImage src={pkg.photo.src} srcSet={pkg.photo.srcSet} sizes="(min-width: 1024px) 420px, 82vw" alt={pkg.photo.alt} width={pkg.photo.width} height={pkg.photo.height ?? 720} loading="eager" />
-              <span className="mh-showcase-card__fare">{pkg.fromPrice ? `from ${inr(pkg.fromPrice)}` : 'fare on enquiry'}</span>
-            </a>
-            <div className="mh-showcase-card__body">
-              <p className="mh-route-detail">{pkg.duration}</p>
-              <h3 className="mh-card-title"><a href={`/packages/${pkg.slug}`}>{pkg.heading}</a></h3>
-              <p className="mh-support">{(pkg.cardPlaces ?? pkg.places ?? []).slice(0, 4).join(' · ')}</p>
-              <WaButton message={enquire(`the ${pkg.heading} (${pkg.duration})`)} label="WhatsApp" ariaLabel={`Enquire about ${pkg.heading} on WhatsApp`} className="w-full" />
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function StickyWhatsApp() {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setShow(window.scrollY > 640);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-  return (
-    <a
-      href={wa(`Hello ${BUSINESS}, I want to enquire about a cab.`)}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Chat on WhatsApp to ${PHONE_DISPLAY}`}
-      className={`mh-sticky-wa ${show ? 'is-show' : ''}`}
-    >
-      <span className="mh-sticky-wa__pulse" aria-hidden="true" />
-      Chat on WhatsApp
-    </a>
-  );
-}
-
 export function HomePage() {
   const mysore = packages.find((p) => p.slug === 'one-day-mysore') ?? packages[0];
   const nandi = packages.find((p) => p.slug === 'nandi-hills-isha') ?? packages[4];
@@ -888,9 +737,6 @@ export function HomePage() {
   return (
     <>
       <BookingHero fareSummary={fareSummary} />
-      <WowRoute />
-      <Showcase />
-      <StickyWhatsApp />
 
       {/* 1. Airport cabs */}
       <Section title="Bangalore airport cab fares">
