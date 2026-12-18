@@ -564,7 +564,7 @@ function BookingHero({ fareSummary }: { fareSummary: { icon: string; label: stri
           width={1536}
           height={1024}
           fetchPriority={i === 0 ? 'high' : undefined}
-          loading={i === 0 ? 'eager' : 'lazy'}
+          loading="eager"
           decoding="async"
         />
       ))}
