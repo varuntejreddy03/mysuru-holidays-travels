@@ -566,78 +566,88 @@ export function Header({ path }: { path: string }) {
   );
 }
 
-const FOOTER_TRIPS = [
+const FOOTER_SERVICES = [
+  { href: '/', label: 'Home' },
   { href: '/airport-cabs', label: 'Bangalore airport pickup and drop' },
   { href: '/local-packages', label: 'Bangalore and Mysore local packages' },
-  { href: '/packages/rameshwaram-dhanushkodi', label: 'Rameshwaram and Dhanushkodi trip' },
-  { href: '/packages/lepakshi', label: 'Lepakshi one-day trip' },
-  { href: '/packages/murudeshwara-yana-jog-mirjan', label: 'Murudeshwara, Yana, Jog Falls and Mirjan Fort' },
-  { href: '/packages/hampi', label: 'Hampi trip' },
-  { href: '/packages/chitradurga', label: 'Chitradurga trip' },
   { href: '/fleet', label: 'Vehicles and 2–10 day hire' },
+  { href: '/packages', label: 'All 5 tour packages' },
 ];
 
 const FOOTER_LINKS = [
-  { href: '/contact#payment', label: 'Contact & Payment' },
+  { href: '/contact', label: 'Contact and enquiry form' },
+  { href: '/contact#payment', label: 'Pay by UPI' },
   { href: '/faq', label: 'Questions and answers' },
   { href: '/about', label: 'About us' },
-  { href: '/contact', label: 'Contact and enquiry form' },
 ];
+
+const shortName = (slug: string) =>
+  ({ 'rameshwaram-dhanushkodi': 'Rameshwaram–Dhanushkodi', lepakshi: 'Lepakshi', 'murudeshwara-yana-jog-mirjan': 'Murudeshwara–Yana–Jog–Mirjan', hampi: 'Hampi', chitradurga: 'Chitradurga' } as Record<string, string>)[slug] ?? slug;
 
 export function Footer() {
   return (
     <footer className="mh-footer bg-ink text-white">
-      <div className="mh-container grid gap-10 py-12 md:grid-cols-3 md:gap-8 lg:py-14">
+      <div className="border-b border-white/15">
+        <div className="mh-container flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-7">
+          <div>
+            <p className="font-display text-[22px] font-[650] leading-7">Planning a trip from Bangalore?</p>
+            <p className="mt-1 text-[15px] text-[#d8cfc2]">Send your date, pickup point and group size. Fare confirmed on WhatsApp.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <WaButton message={`Hello ${BUSINESS}, I want to enquire about a cab.`} label="WhatsApp us" />
+            <a href={PHONE_TEL} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/40 px-5 font-[650] text-white transition-colors hover:border-brand hover:text-brand">
+              <PhoneIcon className="h-5 w-5" /> {PHONE_DISPLAY}
+            </a>
+          </div>
+        </div>
+      </div>
+      <div className="mh-container grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8 lg:py-14">
         <div>
           <div className="inline-block rounded-[14px] bg-white p-2.5 shadow-[0_2px_10px_rgb(0_0_0/0.18)]">
             <img src="/logo.svg" alt="Mysuru Holidays logo" className="h-11 w-auto sm:h-12" width={992} height={431} loading="lazy" />
           </div>
           <p className="mt-4 max-w-xs text-[15px] leading-6 text-[#d8cfc2]">
-            Cabs from Bangalore and Mysore. Airport pickup and drop, local packages, and
-            Bangalore-to-Bangalore tour packages for group, honeymoon, solo and family trips.
+            Cabs from Bangalore and Mysore — airport pickup and drop, local packages, vehicle
+            hire and five Bangalore-to-Bangalore tour packages.
           </p>
+          <p className="mt-4 text-[15px] leading-6 text-[#d8cfc2]">Group, honeymoon, solo and family trips.</p>
         </div>
-        <nav aria-label="Trips">
-          <h2 className="mh-card-title text-white">Trips</h2>
+        <nav aria-label="Tour packages">
+          <h2 className="mh-card-title text-white">Our 5 tour packages</h2>
           <ul className="mt-2 text-[15px] leading-6 text-[#e6ded2]">
-            {FOOTER_TRIPS.map((item) => (
-              <li key={item.href}>
-                <a className="inline-flex min-h-11 items-center rounded-md py-1 underline-offset-4 transition-colors duration-150 hover:text-brand hover:underline focus-visible:outline-offset-2" href={item.href}>
-                  {item.label}
+            {packages.map((pkg) => (
+              <li key={pkg.slug}>
+                <a className="flex min-h-11 items-center justify-between gap-3 rounded-md py-1 underline-offset-4 transition-colors hover:text-brand hover:underline" href={`/packages/${pkg.slug}`}>
+                  <span>{shortName(pkg.slug)}</span>
+                  <span className="shrink-0 text-[13px] tabular-nums text-[#cbbfa9]">{pkg.fromPrice ? `from ${inr(pkg.fromPrice)}` : 'on enquiry'}</span>
                 </a>
               </li>
             ))}
           </ul>
         </nav>
-        <div>
-          <h2 className="mh-card-title text-white">Book on call or WhatsApp</h2>
-          <p className="mt-3">
-            <a
-              href={PHONE_TEL}
-              aria-label={`Call ${PHONE_DISPLAY}`}
-              className="inline-flex min-h-12 items-center rounded-md text-[22px] font-[650] leading-7 tabular-nums text-white underline-offset-4 transition-colors duration-150 hover:text-brand hover:underline focus-visible:outline-offset-2"
-            >
-              {PHONE_DISPLAY}
-            </a>
-          </p>
-          <div className="mt-2 flex flex-wrap gap-3">
-            <WaButton message={`Hello ${BUSINESS}, I want to enquire about a cab.`} label="WhatsApp us" />
-          </div>
-          <ul className="mt-5 text-[15px] leading-6 text-[#e6ded2]">
-            {FOOTER_LINKS.map((item) => (
-              <li key={item.href}>
-                <a className="inline-flex min-h-11 items-center rounded-md py-1 underline-offset-4 transition-colors duration-150 hover:text-brand hover:underline focus-visible:outline-offset-2" href={item.href}>
-                  {item.label}
-                </a>
-              </li>
+        <nav aria-label="Services">
+          <h2 className="mh-card-title text-white">Services</h2>
+          <ul className="mt-2 text-[15px] leading-6 text-[#e6ded2]">
+            {FOOTER_SERVICES.map((item) => (
+              <li key={item.href}><a className="inline-flex min-h-11 items-center rounded-md py-1 underline-offset-4 transition-colors hover:text-brand hover:underline" href={item.href}>{item.label}</a></li>
             ))}
           </ul>
+        </nav>
+        <div>
+          <h2 className="mh-card-title text-white">Help and booking</h2>
+          <ul className="mt-2 text-[15px] leading-6 text-[#e6ded2]">
+            {FOOTER_LINKS.map((item) => (
+              <li key={item.href}><a className="inline-flex min-h-11 items-center rounded-md py-1 underline-offset-4 transition-colors hover:text-brand hover:underline" href={item.href}>{item.label}</a></li>
+            ))}
+          </ul>
+          <p className="mt-4 max-w-xs text-[14px] leading-6 text-[#cbbfa9]">Pay by UPI after the fare is agreed, then send the UTR number on WhatsApp.</p>
         </div>
       </div>
       <div className="border-t border-white/20">
-        <div className="mh-container flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-4 text-[13px] leading-5 text-[#d8cfc2]">
+        <div className="mh-container flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4 text-[13px] leading-5 text-[#d8cfc2]">
           <span>© {new Date().getFullYear()} {BUSINESS}</span>
           <span>Toll and parking separate where stated. Driver bata separate on multi-day hire.</span>
+          <a href="#top" className="inline-flex min-h-11 items-center font-[650] text-white underline-offset-4 hover:text-brand hover:underline">Back to top ↑</a>
         </div>
       </div>
     </footer>

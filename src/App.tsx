@@ -125,7 +125,7 @@ function pageFor(path: string): ReactNode {
 export default function App({ path }: { path: string }) {
   const clean = path.length > 1 ? path.replace(/\/+$/, '') : path;
   return (
-    <div className="flex min-h-screen flex-col">
+    <div id="top" className="flex min-h-screen flex-col">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:inline-flex focus:min-h-12 focus:items-center focus:rounded-md focus:bg-white focus:px-4 focus:font-semibold focus:text-ink focus:underline"

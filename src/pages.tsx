@@ -785,6 +785,22 @@ export function HomePage() {
   );
 }
 
+
+/** The five tour packages, shown on service pages so every page leads to them. */
+function FivePackagesStrip() {
+  return (
+    <div className="border-t border-line">
+      <Section title="Our 5 tour packages from Bangalore">
+        <div className="mh-package-grid">
+          {packages.map((pkg) => (
+            <PackageCard key={pkg.slug} pkg={pkg} />
+          ))}
+        </div>
+      </Section>
+    </div>
+  );
+}
+
 /* ---------------- Airport ---------------- */
 
 const airportFaqs = [
@@ -880,6 +896,7 @@ export function AirportPage() {
           </div>
         </Section>
       </div>
+      <FivePackagesStrip />
     </>
   );
 }
@@ -937,6 +954,7 @@ export function LocalPage() {
           </div>
         </Section>
       </div>
+      <FivePackagesStrip />
     </>
   );
 }
@@ -1137,12 +1155,12 @@ export function PackagePage({ pkg }: { pkg: PackageInfo }) {
         </Section>
       </div>
 
-      <Section title="Related packages">
+      <Section title="The other 4 packages">
         <div className="mh-package-grid">
           {packages
             .filter((p) => p.slug !== pkg.slug)
             .sort((x, y) => Number(y.tripLength === pkg.tripLength) - Number(x.tripLength === pkg.tripLength))
-            .slice(0, 3)
+            .slice(0, 4)
             .map((p) => (
               <PackageCard key={p.slug} pkg={p} />
             ))}
@@ -1222,6 +1240,7 @@ export function FleetPage() {
           <WaRow className="mt-6" message={enquire('vehicle hire for a few days')} />
         </Section>
       </div>
+      <FivePackagesStrip />
     </>
   );
 }
@@ -1271,6 +1290,7 @@ export function AboutPage() {
           <PhotoFigure photo={photos.airportPoster} />
         </div>
       </section>
+      <FivePackagesStrip />
     </>
   );
 }
@@ -1298,6 +1318,7 @@ export function FaqPage() {
           </span>
         </div>
       </section>
+      <FivePackagesStrip />
     </>
   );
 }
