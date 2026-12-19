@@ -6,10 +6,7 @@ import {
   VEHICLES,
   airportPrices,
   clientGalleries,
-  destinations,
   enquireMessage,
-  enquireOnlyDomestic,
-  enquireOnlyInternational,
   faqs,
   fleet,
   hireTable,
@@ -49,8 +46,6 @@ const CARD_SIZES =
   '(min-width: 1024px) 360px, (min-width: 640px) calc(50vw - 2rem), calc(100vw - 2rem)';
 const FIGURE_HALF_SIZES = '(min-width: 1024px) 544px, calc(100vw - 2rem)';
 const FIGURE_FULL_SIZES = '(min-width: 1208px) 1112px, calc(100vw - 2rem)';
-const DESTINATION_SIZES =
-  '(min-width: 1024px) 268px, (min-width: 640px) calc(50vw - 2rem), calc(100vw - 2rem)';
 const REEL_SIZES = '(min-width: 768px) 268px, calc(50vw - 2rem)';
 
 function photoImgProps(photo: Photo, sizes?: string) {
@@ -502,10 +497,11 @@ function AirportScene({ className = '' }: { className?: string }) {
    rotating destination synced to the booking form (2). Route-draw (3)
    sits in the packages section below. Reduced motion = static. */
 const ROTATING = [
-  { slug: 'one-day-mysore', name: 'Mysore' },
-  { slug: 'coorg', name: 'Coorg' },
-  { slug: 'ooty', name: 'Ooty' },
-  { slug: 'wayanad', name: 'Wayanad' },
+  { slug: 'rameshwaram-dhanushkodi', name: 'Rameshwaram' },
+  { slug: 'lepakshi', name: 'Lepakshi' },
+  { slug: 'murudeshwara-yana-jog-mirjan', name: 'Murudeshwara' },
+  { slug: 'hampi', name: 'Hampi' },
+  { slug: 'chitradurga', name: 'Chitradurga' },
 ];
 
 function BookingHero({ fareSummary }: { fareSummary: { icon: string; label: string; price: number; href: string }[] }) {
@@ -553,9 +549,7 @@ function BookingHero({ fareSummary }: { fareSummary: { icon: string; label: stri
     <section className="mh-booking-hero">
       <img
         className="mh-booking-hero__bg"
-        src={photos.mysorePalace.src}
-        srcSet={photos.mysorePalace.srcSet}
-        sizes="100vw"
+        src="/images/client/hampi-14.webp"
         alt=""
         aria-hidden="true"
         width={1536}
@@ -583,7 +577,7 @@ function BookingHero({ fareSummary }: { fareSummary: { icon: string; label: stri
           </p>
           <p className="mh-booking-hero__lead">
             Airport pickups and drops, local cabs and Bangalore-to-Bangalore tour packages.
-            One-day Mysore from {inr(3999)} per vehicle.
+            Lepakshi one-day trip from {inr(5000)} per vehicle.
           </p>
           <div className="mh-hero-ctas flex flex-wrap gap-3">
             <WaButton message={AIRPORT_MESSAGE} label="Enquire on WhatsApp" />
@@ -675,63 +669,15 @@ function BookingHero({ fareSummary }: { fareSummary: { icon: string; label: stri
   );
 }
 
-/* Motion 3: dotted route draws itself, plane follows, price counts up.
-   IntersectionObserver adds .is-in once; reduced motion shows final state. */
-function RouteDraw() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [inView, setInView] = useState(false);
-  const [price, setPrice] = useState(3999);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') { setInView(true); return; }
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { setInView(true); io.disconnect(); }
-    }, { threshold: 0.35 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  useEffect(() => {
-    if (!inView) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setPrice(3999); return; }
-    let raf = 0; const start = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / 1400);
-      setPrice(Math.round(3999 * (1 - Math.pow(1 - t, 3))));
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-    setPrice(0); raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [inView]);
-  return (
-    <div ref={ref} className={`mh-route-draw ${inView ? 'is-in' : ''}`} aria-label="Bangalore to Mysore, one-day trip from 3,999 rupees per vehicle">
-      <div className="mh-route-draw__ends" aria-hidden="true">
-        <span><strong>Bangalore</strong></span>
-        <span className="mh-route-draw__price">One-day Mysore from {inr(price)}</span>
-        <span><strong>Mysore</strong></span>
-      </div>
-      <svg viewBox="0 0 720 90" className="mh-route-draw__svg" aria-hidden="true" preserveAspectRatio="none">
-        <path className="mh-route-draw__path" d="M20 70 C 200 10, 520 10, 700 62" fill="none" stroke="#a5410a" strokeWidth="3" strokeLinecap="round" strokeDasharray="2 10" />
-        <circle cx="20" cy="70" r="7" fill="#f47a31" stroke="#201b17" strokeWidth="2" />
-        <circle cx="700" cy="62" r="7" fill="#f47a31" stroke="#201b17" strokeWidth="2" />
-        <path className="mh-route-draw__plane" transform="translate(348 8) rotate(18 12 12)" fill="#a5410a" d={fareIcons.flight} />
-      </svg>
-    </div>
-  );
-}
-
 export function HomePage() {
-  const mysore = packages.find((p) => p.slug === 'one-day-mysore') ?? packages[0];
-  const nandi = packages.find((p) => p.slug === 'nandi-hills-isha') ?? packages[4];
-  const otherPackages = packages.filter(
-    (p) => !['one-day-mysore', 'nandi-hills-isha'].includes(p.slug),
-  );
   const airportFrom = airportPrices[0].price;
   const localFrom = localSlabs[0].rows[0].price;
+  const lepakshi = packages.find((pkg) => pkg.slug === 'lepakshi');
 
   const fareSummary = [
     { icon: fareIcons.flight, label: 'Airport Sedan', price: airportFrom, href: '/airport-cabs' },
     { icon: fareIcons.local, label: 'Local cab · 4 hrs / 40 km', price: localFrom, href: '/local-packages' },
-    { icon: fareIcons.trip, label: 'One-day Mysore trip', price: mysore.fromPrice ?? 3999, href: '/packages/one-day-mysore' },
+    { icon: fareIcons.trip, label: 'Lepakshi one-day trip', price: lepakshi?.fromPrice ?? 5000, href: '/packages/lepakshi' },
   ];
 
   return (
@@ -781,28 +727,20 @@ export function HomePage() {
         </Section>
       </div>
 
-      {/* 3. One-day Mysore */}
-      <Section title="One-day Mysore trip from Bangalore">
-        <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-10">
-          <PhotoFigure photo={clientGalleries['one-day-mysore'][0]} />
-          <div>
-            <FareBaseline amount={mysore.fromPrice ?? 3999} unit="per vehicle" />
-            <p className="mh-route-detail mt-1">1 day, Bangalore to Bangalore</p>
-            <div className="mt-5">{mysore.places && <PlacesList places={mysore.places} />}</div>
-            <dl className="mh-fare-surface mt-6">
-              {mysore.priceRows?.map((row, i) => (
-                <div key={row.vehicle} className={`mh-fare-row ${i > 0 ? 'border-t border-line' : ''}`}>
-                  <dt className="text-[15px] font-semibold leading-5 text-ink">{row.vehicle}</dt>
-                  <dd>{cellContent(row.options[0].price)}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mh-support mt-3">{mysore.charges}</p>
-            <WaRow className="mt-5" message={enquire('the one-day Mysore trip from Bangalore')}>
-              <ArrowLink href="/packages/one-day-mysore">View itinerary and fares</ArrowLink>
-            </WaRow>
-          </div>
+      {/* 3. Tour packages — only the five client places */}
+      <Section title="Tour packages">
+        <div className="mh-package-grid">
+          {packages.map((pkg) => (
+            <PackageCard key={pkg.slug} pkg={pkg} />
+          ))}
         </div>
+        <p className="mt-8 max-w-[62ch]">
+          Rameshwaram, Lepakshi, Murudeshwara, Hampi and Chitradurga. Packages with listed
+          vehicle prices show them on their page; the rest are priced on enquiry.
+        </p>
+        <p className="mt-4">
+          <ArrowLink href="/packages">See all five packages</ArrowLink>
+        </p>
       </Section>
 
       {/* 4. Vehicle hire costs */}
@@ -829,51 +767,6 @@ export function HomePage() {
         </Section>
       </div>
 
-      {/* 5. Bangalore one-day packages */}
-      <Section title="Bangalore one-day packages">
-        <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-10">
-          <div>
-            <h3 className="mh-card-title">{nandi.heading}</h3>
-            <p className="mt-2 max-w-[62ch]">{nandi.summary}</p>
-            <FareBaseline className="mt-3" amount={nandi.fromPrice ?? 5499} unit="per vehicle" />
-            <dl className="mh-fare-surface mt-4">
-              {nandi.priceRows?.map((row, i) => (
-                <div key={row.vehicle} className={`mh-fare-row ${i > 0 ? 'border-t border-line' : ''}`}>
-                  <dt className="text-[15px] font-semibold leading-5 text-ink">{row.vehicle}</dt>
-                  <dd>{cellContent(row.options[0].price)}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mh-support mt-3">{nandi.charges}</p>
-            <div className="mt-5">{nandi.places && <PlacesList places={nandi.places} />}</div>
-            <WaRow
-              className="mt-5"
-              message={enquire('the one-day Nandi Hills and Isha Foundation trip from Bangalore')}
-            >
-              <ArrowLink href="/packages/nandi-hills-isha">View itinerary and fares</ArrowLink>
-            </WaRow>
-          </div>
-          <PhotoFigure photo={clientGalleries['nandi-hills-isha'][2]} />
-        </div>
-      </Section>
-
-      {/* 6. Other tour packages */}
-      <div className="border-t border-line bg-white">
-        <Section title="Other tour packages">
-          <RouteDraw />
-          <div className="mh-package-grid">
-            {otherPackages.map((pkg) => (
-              <PackageCard key={pkg.slug} pkg={pkg} />
-            ))}
-          </div>
-          <p className="mt-8 max-w-[62ch]">
-            Packages with listed vehicle prices show them on their page; the rest are priced on enquiry. Pondicherry, Rameshwaram, Badami, Gokarna and other destinations without a listed package are priced on enquiry.
-          </p>
-          <p className="mt-4">
-            <ArrowLink href="/destinations">See more destinations</ArrowLink>
-          </p>
-        </Section>
-      </div>
       {/* Payment summary — full QR + UTR form on /contact#payment */}
       <Section
         kicker="Payment"
@@ -1059,7 +952,7 @@ export function PackagesPage() {
     <>
       <Breadcrumbs trail={[{ href: '/packages', label: 'Packages' }]} />
       <PageIntro
-        title="Tour packages from Bangalore and Mysore"
+        title="Tour packages from Bangalore"
         intro="Compare cab fares by trip and vehicle. Check each trip for pickup cities and extra charges."
         detail="Prices are per vehicle for the listed trip duration."
       />
@@ -1078,12 +971,8 @@ export function PackagesPage() {
           ))}
         </div>
         <Note className="mt-8">
-          Destinations without a priced package, including Pondicherry, Rameshwaram, Badami and
-          Pattadakal and Gokarna and Murudeshwara, are on the{' '}
-          <a href="/destinations" className="mh-link">
-            destinations page
-          </a>{' '}
-          and priced on enquiry.
+          These are our five tour packages: Rameshwaram, Lepakshi, Murudeshwara, Hampi and
+          Chitradurga. Confirm toll, parking and driver bata on WhatsApp before you book.
         </Note>
       </section>
     </>
@@ -1091,43 +980,12 @@ export function PackagesPage() {
 }
 
 function packageCover(pkg: PackageInfo): { included: string[]; separate: string[] } | null {
-  switch (pkg.slug) {
-    case 'one-day-mysore':
-      return {
-        included: ['Vehicle for the one-day Bangalore to Bangalore trip'],
-        separate: ['Ask which charges are included in the fare for your travel date'],
-      };
-    case 'coorg':
-      return {
-        included: ['Vehicle and driver for the two-day or three-day Bangalore return trip you choose'],
-        separate: [
-          'Toll and parking',
-          'Your stay, which you arrange separately',
-          'A Mysore pickup: ask for its fare, as the Bangalore return fares may not apply',
-        ],
-      };
-    case 'chikmagalur':
-      return {
-        included: ['Vehicle for the trip duration you choose, at the fares shown above'],
-        separate: [
-          'Toll and parking',
-          'Local jeep stretches at Jhari Falls and Hebbe Falls: confirm the cost when you enquire',
-          'Stay arrangements: confirm what is included when you enquire',
-        ],
-      };
-    case 'goa':
-      return {
-        included: ['Vehicle for the three-day or five-day trip you choose'],
-        separate: ['Toll and parking', 'Stay arrangements: confirm when you enquire'],
-      };
-    default:
-      return pkg.priceRows
-        ? {
-            included: [`Vehicle for the ${pkg.duration.toLowerCase()} trip, at the fares shown above`],
-            separate: [pkg.charges, 'Stay and entry tickets, unless confirmed on WhatsApp'],
-          }
-        : null;
-  }
+  return pkg.priceRows
+    ? {
+        included: [`Vehicle for the ${pkg.duration.toLowerCase()} trip, at the fares shown above`],
+        separate: [pkg.charges, 'Stay and entry tickets, unless confirmed on WhatsApp'],
+      }
+    : null;
 }
 
 function packageFaqs(pkg: PackageInfo): { q: string; a: string }[] {
@@ -1135,98 +993,28 @@ function packageFaqs(pkg: PackageInfo): { q: string; a: string }[] {
     q: 'How do I book this package?',
     a: `Call or message ${PHONE_DISPLAY} on WhatsApp with your travel date, pickup location and group size. Availability, vehicle and the total fare are confirmed in that conversation.`,
   };
-  switch (pkg.slug) {
-    case 'one-day-mysore':
-      return [
-        {
-          q: 'Where does this trip start?',
-          a: 'This trip runs Bangalore to Bangalore. Mention your pickup location in Bangalore when you enquire.',
+  return [
+    {
+      q: 'Where does this trip start?',
+      a: 'This trip starts from Bangalore. Mention your pickup location in Bangalore when you enquire.',
+    },
+    pkg.priceRows
+      ? {
+          q: 'Are toll, parking and driver bata included?',
+          a: pkg.charges,
+        }
+      : {
+          q: 'How do I get a quote?',
+          a: 'Send your date, pickup point and group size on WhatsApp for a quote, including any additional charges.',
         },
-        {
-          q: 'Which charges are included in the fare?',
-          a: 'Ask which charges are included in the fare for your travel date, so the total is clear before you book.',
-        },
-        booking,
-      ];
-    case 'coorg':
-      return [
-        {
-          q: 'Can I start from Mysore instead of Bangalore?',
-          a: 'A Mysore pickup may be possible. The fares shown are for the standard Bangalore return trip, so ask for the Mysore pickup fare rather than assuming the same price.',
-        },
-        {
-          q: 'Are toll and parking included?',
-          a: 'Toll and parking are separate from the fare. Your stay is arranged by you separately.',
-        },
-        booking,
-      ];
-    case 'chikmagalur':
-      return [
-        {
-          q: 'Where does this trip start?',
-          a: 'This trip runs Bangalore to Bangalore. Mention your pickup location in Bangalore when you enquire.',
-        },
-        {
-          q: 'Are toll and parking included?',
-          a: 'Toll and parking are separate from the fare. The Jhari Falls and Hebbe Falls stretches are done by local jeep at the spot; confirm that cost when you enquire.',
-        },
-        booking,
-      ];
-    case 'goa':
-      return [
-        {
-          q: 'How are the Goa fares priced?',
-          a: 'Fares are for the full three-day or five-day trip you choose, per vehicle. Tell us which part of Goa you are staying in, and the route for each day is fixed on WhatsApp before you travel.',
-        },
-        {
-          q: 'Are toll and parking included?',
-          a: 'Toll and parking are separate from the fare. Confirm stay arrangements when you enquire.',
-        },
-        booking,
-      ];
-    default:
-      return [
-        {
-          q: 'Where does this trip start?',
-          a:
-            pkg.slug === 'mysore-waterfalls'
-              ? 'This trip starts on the Mysore side. Mention your pickup location when you enquire.'
-              : 'This trip runs Bangalore to Bangalore. Mention your pickup location in Bangalore when you enquire.',
-        },
-        pkg.priceRows
-          ? {
-              q: 'Are toll, parking and driver bata included?',
-              a: pkg.charges,
-            }
-          : {
-              q: 'How do I get a quote?',
-              a: 'Send your date, pickup point and group size on WhatsApp for a quote, including any additional charges.',
-            },
-        booking,
-      ];
-  }
+    booking,
+  ];
 }
 
 export function PackagePage({ pkg }: { pkg: PackageInfo }) {
   const labels = pkg.priceRows?.[0]?.options.map((o) => o.label) ?? [];
   const cover = packageCover(pkg);
-  const isChikmagalur = pkg.slug === 'chikmagalur';
-  const keyPlaces = isChikmagalur
-    ? [
-        'Shravanabelagola',
-        'Belavadi Veera Narayana Temple',
-        'Mullayanagiri Peak',
-        'Seethalayyanagiri',
-        'Baba Budangiri',
-        'Manikyadhara Falls',
-        'Jhari Falls by local jeep',
-        'Coffee plantation',
-        'Hirekolale Lake',
-        'Kemmanagundi, Z Point',
-        'Kallathigiri Falls',
-        'Amriteshwara Temple, Amruthapura',
-      ]
-    : pkg.places;
+  const keyPlaces = pkg.places;
 
   return (
     <>
@@ -1318,25 +1106,6 @@ export function PackagePage({ pkg }: { pkg: PackageInfo }) {
         </Section>
       )}
 
-      {isChikmagalur && pkg.places && (
-        <div className="border-y border-line bg-white">
-          <Section title="Day-wise itinerary">
-            <ol className="space-y-4">
-              {pkg.places.map((day) => {
-                const [label, ...rest] = day.split(': ');
-                return (
-                  <li key={day} className="grid gap-1 border-b border-line pb-4 sm:grid-cols-4 sm:gap-6">
-                    <h3 className="text-base font-semibold leading-6 text-ink">{label}</h3>
-                    <p className="max-w-[62ch] sm:col-span-3">{rest.join(': ')}</p>
-                  </li>
-                );
-              })}
-            </ol>
-            <p className="mh-support mt-4">Pick day 3 option A or option B when you enquire.</p>
-          </Section>
-        </div>
-      )}
-
       {cover && (
         <Section title="What the fare covers">
           <div className="grid gap-8 md:grid-cols-2">
@@ -1383,156 +1152,12 @@ export function PackagePage({ pkg }: { pkg: PackageInfo }) {
   );
 }
 
-/* ---------------- Destinations ---------------- */
-
-export function DestinationsPage() {
-  const mysore = packages.find((pkg) => pkg.slug === 'one-day-mysore') ?? packages[0];
-  const mysorePhoto = clientGalleries['one-day-mysore'][0];
-  const mysoreImg = photoImgProps(mysorePhoto, DESTINATION_SIZES);
-  return (
-    <>
-      <Breadcrumbs trail={[{ href: '/destinations', label: 'Destinations' }]} />
-      <PageIntro
-        title="More destinations from Bangalore and Mysore"
-        intro="Send your destination, travel dates and group size on WhatsApp for a cab fare."
-        detail="Fares for these destinations depend on your dates, number of days and vehicle, so they are quoted on enquiry. Mysore, Coorg, Ooty, Wayanad, Tirupati and other priced packages are on the packages page."
-      />
-      <section className="mh-container pb-12 lg:pb-16">
-        <h2 className="sr-only">Mysore day trip and destinations priced on enquiry</h2>
-        <p className="mb-6"><ArrowLink href="/packages">See priced tour packages</ArrowLink></p>
-        <div className="mh-package-grid mh-destination-grid">
-          <article className="mh-destination-card">
-            <TravelImage
-              {...mysoreImg}
-              alt={mysorePhoto.alt}
-              width={mysoreImg.width ?? 1536}
-              height={mysoreImg.height ?? 1024}
-              className="aspect-[16/9] h-auto w-full object-cover object-center"
-              loading="lazy"
-            />
-            <div className="flex flex-1 flex-col p-5">
-              <h3 className="mh-card-title">Mysore</h3>
-              <p className="mh-support mt-1.5">
-                Mysore Palace, Chamundi Hills, the zoo and KRS Dam on a one-day trip from
-                Bangalore.
-              </p>
-              <FareBaseline
-                className="mt-3"
-                amount={mysore.fromPrice ?? 3999}
-                unit="per vehicle"
-                small
-              />
-              <p className="mh-support mt-1.5">{mysore.charges}</p>
-              <div className="mt-auto flex flex-col gap-2 pt-4">
-                <ArrowLink
-                  href="/packages/one-day-mysore"
-                  ariaLabel="View itinerary and fares for the one-day Mysore trip"
-                  className="w-full justify-center px-4"
-                >
-                  View itinerary and fares
-                </ArrowLink>
-                <WaButton
-                  message={enquire('the one-day Mysore trip from Bangalore')}
-                  label="WhatsApp"
-                  ariaLabel="Enquire about the one-day Mysore trip on WhatsApp"
-                  className="w-full"
-                />
-              </div>
-            </div>
-          </article>
-          {destinations.map((d) => (
-            <article key={d.name} className="mh-destination-card">
-              <TravelImage
-                {...photoImgProps(d.photo, DESTINATION_SIZES)}
-                alt={d.photo.alt}
-                width={d.photo.width}
-                height={d.photo.height ?? 540}
-                className="aspect-[16/9] h-auto w-full object-cover object-center"
-                loading="lazy"
-              />
-              <div className="flex flex-1 flex-col p-5">
-                <h3 className="mh-card-title">{d.name}</h3>
-                <p className="mh-support mt-1.5">{d.line}</p>
-                <div className="mt-auto pt-4">
-                  <WaButton
-                    message={enquire(`a cab trip to ${d.name} from Bangalore or Mysore`)}
-                    label="Get fare on WhatsApp"
-                    ariaLabel={`Get fare for ${d.name} on WhatsApp`}
-                    className="w-full"
-                  />
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <div className="mt-12 grid gap-10 lg:grid-cols-2">
-          <div>
-            <h2 className="mh-card-title">Andaman and Manali</h2>
-            <p className="mh-support mt-2">
-              Ask about Andaman and Manali trips with your travel dates and group size.
-            </p>
-            <ul className="mt-4 divide-y divide-line border-y border-line">
-              {enquireOnlyDomestic.map((name) => (
-                <li key={name} className="flex items-center justify-between gap-4 py-1.5">
-                  <span className="font-semibold text-ink">{name}</span>
-                  <a
-                    href={wa(enquire(`a trip to ${name}`))}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Get fare for ${name} on WhatsApp`}
-                    className="mh-arrow-link"
-                  >
-                    Get fare on WhatsApp
-                    <ArrowIcon />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h2 className="mh-card-title">Trips abroad</h2>
-            <p className="mh-support mt-2">
-              Enquire about these destinations and we will tell you what can be arranged and at
-              what price.
-            </p>
-            <ul className="mt-4 grid gap-x-6 sm:grid-cols-2">
-              {enquireOnlyInternational.map((name) => (
-                <li key={name} className="border-b border-line">
-                  <a
-                    href={wa(enquire(`a trip to ${name}`))}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Enquire about a trip to ${name} on WhatsApp`}
-                    className="flex min-h-12 items-center justify-between gap-2 font-semibold text-ink transition-colors hover:text-brand-darker"
-                  >
-                    {name}
-                    <ArrowIcon />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <div className="mt-10 flex flex-wrap items-center gap-4">
-          <p>Have a destination in mind that is not listed?</p>
-          <WaButton
-            message={`Hello ${BUSINESS}, I would like to enquire about a cab trip to:`}
-            label="Get fare on WhatsApp"
-          />
-        </div>
-      </section>
-    </>
-  );
-}
-
 /* ---------------- Fleet ---------------- */
 
 const vehicleUse: Record<string, string> = {
   Sedan: 'Airport pickup and drop, local packages and day trips for a couple or a small family.',
   'Maruti Ertiga': 'Family trips where you want more room than a Sedan, at a lower fare than the Innova Crysta.',
-  'Innova Crysta': 'Longer drives and hill roads, including Coorg, Chikmagalur, Goa and multi-day hire.',
+  'Innova Crysta': 'Longer drives, including Hampi, Murudeshwara, Rameshwaram and multi-day hire.',
   'Tempo Traveller': 'Group tours, family groups and pilgrimage trips where everyone travels together.',
 };
 
@@ -1615,11 +1240,9 @@ export function AboutPage() {
         <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-10">
           <div className="space-y-5">
             <p className="max-w-[62ch]">
-              Package trips listed on this site mostly run Bangalore to Bangalore, including
-              one-day Mysore, Nandi Hills, Coorg, Ooty, Wayanad, Shimoga, Udupi, Tirupati,
-              Dharmasthala, Chikmagalur and Goa, with vehicle prices on each package page. Other
-              destinations, such as Pondicherry, Rameshwaram, Badami and Gokarna, are priced on
-              enquiry.
+              The five tour packages listed on this site are Rameshwaram-Dhanushkodi, Lepakshi,
+              Murudeshwara-Yana-Jog Falls-Mirjan Fort, Hampi and Chitradurga, starting from
+              Bangalore, with vehicle prices or fare on enquiry shown on each package page.
             </p>
             <p className="max-w-[62ch]">
               Vehicles are Sedan, Maruti Ertiga, Innova Crysta and Tempo Traveller, for group,
@@ -1710,7 +1333,6 @@ const tripTypes = [
   'Local cab package in Bangalore or Mysore',
   'Tour package',
   'Vehicle hire for 2 to 10 days',
-  'Another destination or trip',
 ] as const;
 
 type TripType = (typeof tripTypes)[number];
@@ -1733,7 +1355,7 @@ export function ContactPage() {
   const isLocal = tripType === 'Local cab package in Bangalore or Mysore';
   const showDestination = tripType !== '' && !isLocal && !isTourPackage;
   const destinationRequired =
-    tripType === 'Vehicle hire for 2 to 10 days' || tripType === 'Another destination or trip';
+    tripType === 'Vehicle hire for 2 to 10 days';
   const destinationLabel =
     tripType === 'Bangalore airport pickup / drop'
       ? 'Drop or pickup location (optional)'

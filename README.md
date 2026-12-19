@@ -2,9 +2,9 @@
 
 Multi-page marketing site for Mysuru Holidays Travels: Bangalore airport
 pickup/drop, Bangalore and Mysore local packages, Bangalore-to-Bangalore tour
-packages (Mysore one-day, Coorg, Chikmagalur, Goa, Nandi Hills + Isha
-Foundation, Mysore waterfalls), destinations, vehicle hire, FAQ and a
-WhatsApp enquiry form.
+packages — only the five client places: Rameshwaram-Dhanushkodi, Lepakshi,
+Murudeshwara-Yana-Jog Falls-Mirjan Fort, Hampi and Chitradurga — vehicle
+hire, FAQ and a WhatsApp enquiry form.
 
 ## Stack
 
@@ -27,8 +27,8 @@ npm run typecheck
 - Only client-confirmed prices are published. Toll and parking are separate
   where stated; driver bata is separate on multi-day hire.
 - Every call/WhatsApp CTA uses +91 99029 97007.
-- Destination photos are freely licensed Wikimedia Commons images; see
-  `IMAGE-CREDITS.md` and the `/photo-credits` page.
+- Package photos are client-supplied images stored as base64 in
+  `.assets-b64/` and decoded into `public/images/client/` at build time.
 - The client logo was cropped from the supplied JPG. `public/logo.svg` and
   `public/favicon.svg` wrap the cropped JPEG so the files stay text and push
   through tooling that cannot carry binaries; `public/logo.jpg` is the same

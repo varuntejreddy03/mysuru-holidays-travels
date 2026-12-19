@@ -282,7 +282,7 @@ export function RouteLine({
   );
 }
 
-/* Slim nav (best combo): 5 items + WhatsApp. Local packages, destinations,
+/* Slim nav (best combo): 5 items + WhatsApp. Local packages,
    FAQ and payment stay reachable from footer / contact page anchors. */
 const NAV = [
   { href: '/packages', label: 'Packages' },
@@ -542,11 +542,11 @@ export function Header({ path }: { path: string }) {
 const FOOTER_TRIPS = [
   { href: '/airport-cabs', label: 'Bangalore airport pickup and drop' },
   { href: '/local-packages', label: 'Bangalore and Mysore local packages' },
-  { href: '/packages/one-day-mysore', label: 'One-day Mysore trip' },
-  { href: '/packages/coorg', label: 'Coorg 2 and 3 day trips' },
-  { href: '/packages/chikmagalur', label: 'Chikmagalur trip' },
-  { href: '/packages/goa', label: 'Goa 3 and 5 day trips' },
-  { href: '/destinations', label: 'More destinations' },
+  { href: '/packages/rameshwaram-dhanushkodi', label: 'Rameshwaram and Dhanushkodi trip' },
+  { href: '/packages/lepakshi', label: 'Lepakshi one-day trip' },
+  { href: '/packages/murudeshwara-yana-jog-mirjan', label: 'Murudeshwara, Yana, Jog Falls and Mirjan Fort' },
+  { href: '/packages/hampi', label: 'Hampi trip' },
+  { href: '/packages/chitradurga', label: 'Chitradurga trip' },
   { href: '/fleet', label: 'Vehicles and 2–10 day hire' },
 ];
 
@@ -628,8 +628,6 @@ function mobileBarMessage(path: string): string {
       return enquireMessage('a local cab package in Bangalore or Mysore');
     case '/packages':
       return enquireMessage('a tour package');
-    case '/destinations':
-      return `Hello ${BUSINESS}, I would like to enquire about a cab trip to:`;
     case '/fleet':
       return enquireMessage('vehicle hire for a few days');
     case '/faq':

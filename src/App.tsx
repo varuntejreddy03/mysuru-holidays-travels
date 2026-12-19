@@ -5,7 +5,6 @@ import {
   AboutPage,
   AirportPage,
   ContactPage,
-  DestinationsPage,
   FaqPage,
   FleetPage,
   HomePage,
@@ -28,8 +27,8 @@ const base = (s: string) => `${s} | ${BUSINESS}`;
 export const routes: RouteMeta[] = [
   {
     path: '/',
-    title: base('Bangalore Airport Cab, Mysore Trips and Tour Packages'),
-    description: `Bangalore airport cab from ₹1,500, local cab packages from ₹1,300, one-day Mysore from ₹3,999 and Coorg, Ooty, Wayanad, Tirupati tour packages priced by vehicle. Call or WhatsApp ${PHONE_DISPLAY}.`,
+    title: base('Bangalore Airport Cab and Tour Packages'),
+    description: `Bangalore airport cab from ₹1,500, local cab packages from ₹1,300, and Rameshwaram, Lepakshi, Murudeshwara, Hampi and Chitradurga tour packages. Call or WhatsApp ${PHONE_DISPLAY}.`,
   },
   {
     path: '/airport-cabs',
@@ -48,16 +47,13 @@ export const routes: RouteMeta[] = [
     path: '/packages',
     title: base('Tour Packages from Bangalore'),
     description:
-      'One-day Mysore from ₹3,999, Nandi Hills from ₹5,499, plus Coorg, Ooty, Wayanad, Shimoga, Udupi, Tirupati, Dharmasthala, Chikmagalur and Goa cab packages priced by vehicle.',
+      'Five tour packages from Bangalore: Rameshwaram-Dhanushkodi, Lepakshi from ₹5,000, Murudeshwara-Yana-Jog Falls-Mirjan Fort, Hampi and Chitradurga, priced by vehicle or on enquiry.',
     breadcrumb: [{ href: '/packages', label: 'Packages' }],
   },
   ...packages.map((pkg) => ({
     path: `/packages/${pkg.slug}`,
     title: base(pkg.name),
-    description:
-      pkg.slug === 'coorg'
-        ? `Coorg cab packages from Bangalore for 2 or 3 days, Bangalore return vehicle prices from ₹8,000. Toll and parking separate. Ask for the fare for a Mysore pickup. Book on WhatsApp ${PHONE_DISPLAY}.`
-        : `${pkg.name}. ${pkg.duration}. ${
+    description: `${pkg.name}. ${pkg.duration}. ${
       pkg.fromPrice
         ? `Vehicle prices from ₹${pkg.fromPrice.toLocaleString('en-IN')}. ${pkg.priceNote}`
         : 'Price on enquiry — send your date, pickup point and group size for a quote.'
@@ -67,13 +63,6 @@ export const routes: RouteMeta[] = [
       { href: `/packages/${pkg.slug}`, label: pkg.name },
     ],
   })),
-  {
-    path: '/destinations',
-    title: base('More Destinations: Pondicherry, Rameshwaram, Badami, Gokarna'),
-    description:
-      'Cab trips from Bangalore and Mysore to Pondicherry, Rameshwaram, Badami, Gokarna and Murudeshwara, Lepakshi and more, priced on enquiry. Priced packages are on the packages page.',
-    breadcrumb: [{ href: '/destinations', label: 'Destinations' }],
-  },
   {
     path: '/fleet',
     title: base('Innova Crysta Hire in Bangalore and Vehicle Hire Prices'),
@@ -116,8 +105,6 @@ function pageFor(path: string): ReactNode {
       return <LocalPage />;
     case '/packages':
       return <PackagesPage />;
-    case '/destinations':
-      return <DestinationsPage />;
     case '/fleet':
       return <FleetPage />;
     case '/about':
