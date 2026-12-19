@@ -282,18 +282,38 @@ export function RouteLine({
   );
 }
 
-/* Slim nav (best combo): 5 items + WhatsApp. Local packages,
-   FAQ and payment stay reachable from footer / contact page anchors. */
+/* Main nav: Home first, then the five-package site's key pages.
+   Local packages, FAQ and payment stay reachable from footer / contact. */
 const NAV = [
-  { href: '/packages', label: 'Packages' },
-  { href: '/airport-cabs', label: 'Airport cabs' },
-  { href: '/fleet', label: 'Vehicles' },
-  { href: '/about', label: 'About' },
-  { href: '/contact', label: 'Contact & Payment' },
-];
+  { href: '/', label: 'Home', icon: 'home' },
+  { href: '/packages', label: 'Packages', icon: 'map' },
+  { href: '/airport-cabs', label: 'Airport cabs', icon: 'plane' },
+  { href: '/fleet', label: 'Vehicles', icon: 'car' },
+  { href: '/about', label: 'About', icon: 'info' },
+  { href: '/contact', label: 'Contact', icon: 'mail' },
+] as const;
+
+type NavIconName = (typeof NAV)[number]['icon'];
+
+function NavIcon({ name, className = '' }: { name: NavIconName; className?: string }) {
+  const paths: Record<NavIconName, ReactNode> = {
+    home: <path d="m3 10.5 9-7 9 7V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z" />,
+    map: <><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z" /><path d="M9 4v14M15 6v14" /></>,
+    plane: <path d="M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2.4 0v5.3l-8.5 5v2l8.5-2.6v5l-2.3 1.7v1.6l3.5-1 3.5 1v-1.6L13 17.9v-5l8.5 2.6Z" />,
+    car: <><path d="M5 16 6.6 9.8A2 2 0 0 1 8.5 8.3h7a2 2 0 0 1 1.9 1.5L19 16" /><path d="M4 16h16v4h-2.5v-1.5h-11V20H4Z" /><circle cx="7.5" cy="16.5" r=".6" fill="currentColor" /><circle cx="16.5" cy="16.5" r=".6" fill="currentColor" /></>,
+    info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><circle cx="12" cy="8" r=".7" fill="currentColor" /></>,
+    mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
+  };
+  return (
+    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {paths[name]}
+    </svg>
+  );
+}
 
 function isActive(path: string, href: string) {
   const base = href.split('#')[0];
+  if (base === '/') return path === '/';
   return path === base || path.startsWith(base + '/');
 }
 
@@ -449,8 +469,8 @@ export function Header({ path }: { path: string }) {
   }, [open]);
 
   return (
-    <header data-scrolled={scrolled || undefined} className="mh-header sticky top-0 z-40 border-b border-line bg-white/95 shadow-[0_1px_12px_rgb(32_27_23/0.04)] backdrop-blur-sm">
-      <div className="mh-container mh-header__inner flex min-h-16 items-center justify-between gap-3 py-1.5">
+    <header data-scrolled={scrolled || undefined} className="mh-header sticky top-0 z-40 border-b border-line bg-[#fffdf8]/95 shadow-[0_1px_16px_rgb(32_27_23/0.06)] backdrop-blur-md">
+      <div className="mh-container mh-header__inner flex min-h-[4.25rem] items-center justify-between gap-2 py-1.5 sm:gap-3">
         <a
           ref={logoRef}
           href="/"
@@ -460,7 +480,8 @@ export function Header({ path }: { path: string }) {
         >
           <img src="/logo.svg" alt="" className="mh-header__logo h-11 w-auto sm:h-12" width={992} height={431} />
         </a>
-        <nav className="hidden items-center gap-3 xl:gap-5 lg:flex" aria-label="Main">
+        <nav className="mh-main-nav hidden items-center lg:flex" aria-label="Main">
+          <div className="mh-main-nav__pill">
           {NAV.map((item) => {
             const active = isActive(path, item.href);
             return (
@@ -468,23 +489,31 @@ export function Header({ path }: { path: string }) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={`group relative inline-flex min-h-12 items-center whitespace-nowrap rounded-md px-0.5 text-[14px] font-semibold leading-5 xl:text-[15px] transition-colors duration-200 after:absolute after:inset-x-1 after:bottom-1.5 after:h-[2.5px] after:origin-left after:rounded-full after:transition-transform after:duration-300 after:ease-out hover:text-brand-darker focus-visible:outline-offset-1 focus-visible:after:scale-x-100 motion-reduce:after:transition-none ${
-                  active
-                    ? 'text-brand-dark after:scale-x-100 after:bg-brand'
-                    : 'text-ink after:scale-x-0 after:bg-brand-dark hover:after:scale-x-100'
-                }`}
+                className={`mh-nav-link ${active ? 'is-active' : ''}`}
               >
-                {item.label}
+                <NavIcon name={item.icon} className="mh-nav-link__icon" />
+                <span>{item.label}</span>
               </a>
             );
           })}
-          <a href={PHONE_TEL} aria-label={`Call ${PHONE_DISPLAY}`} className="mh-btn mh-btn-call group min-h-12 shrink-0 whitespace-nowrap rounded-[13px] px-3.5 tabular-nums focus-visible:outline-offset-2">
+          </div>
+          <a href={PHONE_TEL} aria-label={`Call ${PHONE_DISPLAY}`} className="mh-btn mh-btn-call group ml-2 min-h-12 shrink-0 whitespace-nowrap rounded-full px-3 tabular-nums focus-visible:outline-offset-2 xl:px-4">
             <PhoneIcon className="transition-transform duration-200 ease-out motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110" />
-            {PHONE_DISPLAY}
+            <span className="hidden xl:inline">{PHONE_DISPLAY}</span>
           </a>
-          <WaButton message={`Hello ${BUSINESS}, I want to enquire about a cab.`} label="WhatsApp" className="shrink-0 px-3.5" />
+          <WaButton message={`Hello ${BUSINESS}, I want to enquire about a cab.`} label="WhatsApp" className="ml-2 shrink-0 rounded-full px-3.5" />
         </nav>
-        {/* Mobile header: logo + menu only. Call/WhatsApp live in the bottom bar. */}
+        {/* Mobile header: logo + Home + menu. Call/WhatsApp live in the bottom bar. */}
+        <div className="flex shrink-0 items-center gap-2 lg:hidden">
+          <a
+            href="/"
+            aria-label="Home"
+            aria-current={path === '/' ? 'page' : undefined}
+            className={`mh-mobile-home ${path === '/' ? 'is-active' : ''}`}
+          >
+            <NavIcon name="home" />
+            <span>Home</span>
+          </a>
         <button
           ref={menuButtonRef}
           type="button"
@@ -492,12 +521,13 @@ export function Header({ path }: { path: string }) {
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
-          className="mh-icon-link min-h-12 min-w-12 rounded-[13px] border border-line-strong bg-white focus-visible:outline-offset-2 lg:hidden"
+          className="mh-icon-link mh-menu-button min-h-12 min-w-12 rounded-full border border-line-strong bg-white focus-visible:outline-offset-2"
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className={`transition-transform duration-200 ease-out motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}>
             {open ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
           </svg>
         </button>
+        </div>
       </div>
       {menu !== 'closed' && (
         <nav
@@ -507,7 +537,8 @@ export function Header({ path }: { path: string }) {
           className="mh-mobile-nav max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line bg-white shadow-[0_18px_32px_rgb(32_27_23/0.10)] lg:hidden"
           aria-label="Mobile"
         >
-          <div className="mh-container pb-5 pt-1">
+          <div className="mh-container pb-5 pt-3">
+            <div className="mh-mobile-nav__grid">
             {NAV.map((item) => {
               const active = isActive(path, item.href);
               return (
@@ -515,19 +546,15 @@ export function Header({ path }: { path: string }) {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`group flex min-h-[52px] items-center justify-between gap-3 rounded-lg border-b border-line px-2 text-base font-semibold leading-6 transition-colors duration-150 last:border-0 hover:bg-paper focus-visible:outline-offset-[-3px] active:bg-paper-deep ${
-                    active ? 'text-brand-dark' : 'text-ink'
-                  }`}
+                  className={`mh-mobile-nav__tile ${item.href === '/' ? 'is-home' : ''} ${active ? 'is-active' : ''}`}
                 >
+                  <span className="mh-mobile-nav__icon"><NavIcon name={item.icon} /></span>
                   <span>{item.label}</span>
-                  {active ? (
-                    <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-brand" />
-                  ) : (
-                    <ArrowIcon className="shrink-0 text-brand-dark opacity-0 transition duration-200 ease-out motion-safe:group-hover:translate-x-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none" />
-                  )}
+                  {active && <span className="mh-mobile-nav__dot" aria-hidden="true" />}
                 </a>
               );
             })}
+            </div>
             <div className="mt-4 grid grid-cols-2 gap-3 pb-1 [&>a]:w-full">
               <CallButton label="Call now" />
               <WaButton message={`Hello ${BUSINESS}, I want to enquire about a cab.`} label="WhatsApp" />
